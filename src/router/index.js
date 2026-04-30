@@ -24,6 +24,8 @@ const SelectSite = resolve => require(['pages/Select-site/Select-site'], resolve
 const EditSite = resolve => require(['pages/Edit-site/Edit-site'], resolve)
 // 收藏页
 const Favor = resolve => require(['pages/Favor/Favor'], resolve)
+// 设置页
+const Setting = resolve => require(['pages/Setting/Setting'], resolve)
 
 Vue.use(Router)
 
@@ -106,6 +108,13 @@ export default new Router({
     {
       path: '/favor',
       component: Favor,
+      meta: {
+        notKeepAlive: false
+      }
+    },
+    {
+      path: '/setting',
+      component: Setting,
       meta: {
         notKeepAlive: false
       }

@@ -1,9 +1,14 @@
 <template>
   <div class="home">
-    <HeaderYellow/>
+    <HeaderYellow @search="handleSearch" @search-input="handleSearchInput"/>
     <div class="main">
+      <!-- 搜索结果标题 -->
+      <div class="search-result-title" v-if="isSearching">
+        搜索结果："{{searchKeyword}}"
+        <span class="clear-search" @click="clearSearch">×</span>
+      </div>
       <!-- 分类列表 -->
-      <div class="category">
+      <div class="category" v-if="!isSearching">
         <ul class="categories">
           <li v-for="(item, index) in computedCategories" :key="item.id" @click="changeCategories(index)">
             <span :class="{'active': activeCategory === index}">{{item.name}}</span>
@@ -11,7 +16,8 @@
         </ul>
       </div>
       <div class="productList" @click="hideProductList">
-        <div class="product-filter" :class="{'active': allCategories || ranking}">
+        <!-- 搜索结果时不显示筛选 -->
+        <div class="product-filter" :class="{'active': allCategories || ranking}" v-if="!isSearching">
           <!-- 全部分类和综合排序按钮 -->
           <div class="filter-titles">
             <div @click.stop="changeAllCategories" :class="{'active': allCategories}">
@@ -35,8 +41,8 @@
             </ul>
           </div>
         </div>
-        <ul class="productList-wrap">
-          <router-link tag="li" :to="'/product-item/' + item.id" v-for="(item, index) in sortProducts" :key="item.id">
+        <ul class="productList-wrap" :class="{'search-mode': isSearching}">
+          <router-link tag="li" :to="'/product-item/' + item.id" v-for="(item, index) in displayProducts" :key="item.id">
             <dl>
               <dt>
                 <img v-lazy="item.imgs.min" :ref="'pro' + item.id">
@@ -58,6 +64,10 @@
             </dl>
           </router-link>
         </ul>
+        <!-- 无搜索结果提示 -->
+        <div class="no-result" v-if="isSearching && displayProducts.length === 0">
+          <p>未找到相关商品</p>
+        </div>
       </div>
     </div>
   </div>
@@ -80,7 +90,10 @@ export default {
       // 激活的排序方式
       activeRanking: '综合排序',
       // 控制排序方式列表的显示隐藏
-      ranking: false
+      ranking: false,
+      // 搜索相关
+      searchKeyword: '',
+      isSearching: false
     }
   },
   components: {
@@ -103,6 +116,25 @@ export default {
         return this.activeCategoryProducts.filter(item => item.cidsIndex === Number(index))
       }
     },
+    // 搜索结果商品
+    searchProducts () {
+      if (!this.isSearching || !this.searchKeyword.trim()) {
+        return []
+      }
+      
+      const keyword = this.searchKeyword.toLowerCase().trim()
+      let result = []
+      
+      this.computedCategories.forEach(category => {
+        category.products.forEach(product => {
+          if (product.name.toLowerCase().includes(keyword)) {
+            result.push(product)
+          }
+        })
+      })
+      
+      return result
+    },
     // 对显示的商品列表进行排序
     sortProducts () {
       if (this.activeRanking === '综合排序') {
@@ -113,6 +145,13 @@ export default {
         return this.activeCidProducts.sort((a, b) => b.price - a.price)
       }
     },
+    // 最终显示的商品
+    displayProducts () {
+      if (this.isSearching) {
+        return this.searchProducts
+      }
+      return this.sortProducts
+    },
     // 用户信息对象
     user () {
       return this.$store.state.user
@@ -122,6 +161,21 @@ export default {
     }
   },
   methods: {
+    // 搜索相关方法
+    handleSearch (keyword) {
+      this.searchKeyword = keyword
+      this.isSearching = true
+    },
+    handleSearchInput (keyword) {
+      if (keyword) {
+        this.searchKeyword = keyword
+        this.isSearching = true
+      }
+    },
+    clearSearch () {
+      this.searchKeyword = ''
+      this.isSearching = false
+    },
     // 从购物车中减少该商品的数量
     subCart (product) {
       if (this.user.id) {
@@ -220,34 +274,82 @@ export default {
 }
 </script>
 <style lang="less" scoped>
+.search-result-title{
+  padding: 1rem 1.2rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  .clear-search{
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    
+    &:active{
+      background: rgba(255,255,255,0.4);
+      transform: scale(0.95);
+    }
+  }
+}
+.no-result{
+  padding: 4rem 2rem;
+  text-align: center;
+  
+  p{
+    color: #999;
+    font-size: 1.4rem;
+  }
+}
 .category{
   overflow: scroll;
   position: relative;
   height: 100%;
+  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
 }
 .categories{
   float: left;
   width: 23.4375%;
   font-size: 1.3rem;
+  background: #fff;
 }
 .categories>li{
   padding: 0.3rem 0;
   text-align: center;
   box-sizing: border-box;
-  border-bottom: 0.1rem solid #d9d9d9;
+  border-bottom: 0.1rem solid #f0f0f0;
+  transition: all 0.3s ease;
+  
+  &:active{
+    background: #f8f9fa;
+  }
 }
 .categories>li>span{
   display: block;
-  height: 3.4rem;
-  line-height: 3.4rem;
+  height: 3.6rem;
+  line-height: 3.6rem;
   padding-left: 0.6rem;
+  color: #666;
+  font-size: 1.2rem;
 }
 .categories>li>span.active{
-  border-left: 0.6rem solid #f0d001;
-  padding-left: 0;
+  border-left: 0.3rem solid #667eea;
+  padding-left: 0.3rem;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+  color: #667eea;
+  font-weight: 600;
 }
 .productList{
-  /*float: right;*/
   position: absolute;
   right: 0;
   top: 0;
@@ -269,9 +371,10 @@ export default {
 .filter-titles{
   height: 1.8rem;
   padding: 1.1rem 0;
-  background-color: rgba(255,255,255,0.8);
+  background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
   width: 100%;
-  border-bottom: 0.1rem solid #e1dbdd;
+  border-bottom: 0.1rem solid #e9ecef;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 .filter-titles>div{
   float: left;
@@ -280,10 +383,15 @@ export default {
   line-height: 1.8rem;
   text-align: center;
   font-size: 1.2rem;
+  color: #666;
+  font-weight: 500;
 }
 .filter-titles>div:nth-child(1){
   box-sizing:border-box;
-  border-right: 0.1rem solid #d5d5d5;
+  border-right: 0.1rem solid #e9ecef;
+}
+.filter-titles>div.active{
+  color: #667eea;
 }
 .filter-titles>div>var{
   display: inline-block;
@@ -300,37 +408,49 @@ export default {
   -ms-transform: rotate(0deg);
   -o-transform: rotate(0deg);
   transform: rotate(0deg);
+  filter: grayscale(1);
+  opacity: 0.6;
 }
 .filter-titles>div.active>var{
   -webkit-transform: rotate(-180deg);
   -ms-transform: rotate(-180deg);
   -o-transform: rotate(-180deg);
   transform: rotate(-180deg);
+  filter: grayscale(0);
+  opacity: 1;
 }
 .filter-items{
   flex:1;
   -webkit-flex:1;
   width: 100%;
-
   background-color: rgba(0,0,0,0.2);
 }
 .filter-items>ul{
   overflow: hidden;
   padding-bottom: 1rem;
-  background-color: rgba(255,255,255,1);
+  background-color: #fff;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
 }
 .filter-items>ul>li{
-  padding: 0.7rem 0.9rem;
-  border: 0.1rem solid #e0e0e0;
-  /*border: 0.1rem solid #e6d056;*/
-  border-radius: 0.4rem;
+  padding: 0.6rem 1rem;
+  border: 0.1rem solid #e9ecef;
+  border-radius: 2rem;
   float: left;
   margin: 0.8rem 0 0 0.8rem;
+  background: #f8f9fa;
+  color: #666;
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
   
+  &:active{
+    transform: scale(0.95);
+  }
 }
 .filter-items>ul>li.active{
-  background-color: #fff9d9;
-  border-color: #e6d056;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-color: #667eea;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
 }
 .productList-wrap{
   position: absolute;
@@ -338,31 +458,54 @@ export default {
   bottom: 0;
   width: 100%;
   overflow-y: scroll;
-  background-color: #fff;
+  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+}
+.productList-wrap.search-mode{
+  top: 0;
+  width: 100%;
+  right: 0;
+  left: 0;
 }
 .productList-wrap>li{
-  border-bottom: 0.1rem solid #e1dbdd;
-  padding: 0.8rem 1rem;
+  border-bottom: 0.1rem solid #e9ecef;
+  padding: 1rem;
+  margin: 0.5rem;
+  background: #fff;
+  border-radius: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+  
+  &:active{
+    transform: scale(0.98);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+  }
 }
 .productList-wrap>li>dl{
   overflow: hidden;
 }
 .productList-wrap>li>dl>dt{
   float: left;
-  width: 8rem;
-  height: 8rem;
+  width: 7rem;
+  height: 7rem;
   margin-right: 1rem;
   overflow: hidden;
   text-align: center;
+  background: #f8f9fa;
+  border-radius: 0.6rem;
 }
 .productList-wrap>li>dl>dt>img{
   width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .productList-wrap>li>dl>dd{
   font-size: 1.2rem;
 }
 .product-item-title{
-  margin-bottom: 2.9rem;
+  margin-bottom: 2rem;
+  color: #333;
+  font-weight: 500;
+  line-height: 1.5;
 }
 .product-specifics-wrap{
   overflow: hidden;
@@ -374,36 +517,50 @@ export default {
 }
 .product-specifics>span{
   display: block;
-  color: #858585;
-  margin-bottom: 1rem;
+  color: #999;
+  margin-bottom: 0.8rem;
+  font-size: 1.1rem;
 }
 .product-specifics>var{
-  color: #f40;
+  color: #667eea;
+  font-weight: 600;
+  font-size: 1.4rem;
 }
 .product-operates{
   float: right;
   width: 70%;
   overflow: hidden;
+  text-align: right;
 }
 .product-operates>.inner{
-  display: inline-block;
-  font-size: 2.4rem;
-  width: 2.9rem;
-  height: 2.9rem;
-  line-height: 3.4rem;
-  color: #d73e00;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  width: 2.6rem;
+  height: 2.6rem;
+  color: #fff;
   text-align: center;
-  /*padding: 0.8rem;*/
-  border: 0.1rem solid #dcbd9e;
+  border: none;
   border-radius: 50%;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  box-shadow: 0 2px 6px rgba(245, 87, 108, 0.4);
+  transition: all 0.3s ease;
+  
+  &:active{
+    transform: scale(0.9);
+    box-shadow: 0 1px 4px rgba(245, 87, 108, 0.3);
+  }
 }
 .product-operates-item{
   display: inline-block;
-  height: 2.8rem;
-  line-height: 2.8rem;
+  height: 2.6rem;
+  line-height: 2.6rem;
   vertical-align: top;
   font-size: 1.2rem;
-  margin: 0 0.5rem;
+  margin: 0 0.6rem;
+  font-weight: 500;
+  color: #333;
 }
 </style>
 

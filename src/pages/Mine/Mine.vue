@@ -5,15 +5,14 @@
         <p class="user-phone">18600805498</p>
         <p class="user-level theme-font">V0</p>
       </div>
+      <div class="setting-btn" @click="goToSetting">
+        <span class="setting-icon">⚙</span>
+      </div>
     </div>
     <div class="favorite theme-bg">
       <router-link to="/favor" class="goodsFavorite item" tag="div">
         <span class="inner">商品收藏</span>
       </router-link>
-      <div class="split"></div>
-      <div class="shopFavorite item">
-        <span class="inner">商品收藏</span>
-      </div>
     </div>
     <div class="mine-content">
       <div class="mine-order">
@@ -49,12 +48,46 @@
     </div>
   </div>
 </template>
+<script>
+export default {
+  methods: {
+    goToSetting () {
+      this.$router.push('/setting')
+    }
+  }
+}
+</script>
 <style lang="less" scoped>
 @import url("../../styles/var.less");
 @import url("../../styles/mixin.less");
 
 .mine{
   font-size: @font-size-medium;
+  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+}
+.setting-btn{
+  position: absolute;
+  right: 1.5rem;
+  top: 2rem;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:active{
+    background: rgba(255,255,255,0.4);
+    transform: scale(0.95);
+  }
+  
+  .setting-icon{
+    font-size: 1.8rem;
+    color: #fff;
+  }
 }
 .mine-item{
   line-height: 2rem;
@@ -66,9 +99,15 @@
   background: center 3rem no-repeat;
   -webkit-background-size: 3rem;
   background-size: 3rem;
+  transition: all 0.3s ease;
+  
+  &:active{
+    background-color: #f8f9fa;
+  }
 }
 .order-types{
   overflow: hidden;
+  padding: 0.5rem 0;
 }
 .order-type{
   position: relative;
@@ -81,6 +120,11 @@
   background: center 40% no-repeat;
   -webkit-background-size: auto 25%;
   background-size: auto 25%;
+  transition: all 0.3s ease;
+  
+  &:active{
+    transform: scale(0.95);
+  }
 }
 .order-type-11{
   background-image: url("./images/order-type-11.png");
@@ -112,6 +156,9 @@
 .mine-order{
   background-color: #fff;
   font-size: @font-size-medium;
+  margin: 0.8rem;
+  border-radius: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 .mine-content{
   position: absolute;
@@ -120,16 +167,16 @@
   left: 0;
   right: 0;
   bottom: 4.9rem;
-  background-color: #efefef;
+  background-color: transparent;
   overflow-y: auto;
   overflow-x: hidden;
 }
-.split{
-  width: 1px;
-  height: 60%;
-  -ms-align-self: center;
-  align-self: center;
-  background-color: #fff;
+.block{
+  background: #fff;
+  margin: 0.8rem;
+  border-radius: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  overflow: hidden;
 }
 .goodsFavorite{
   .inner{
@@ -140,30 +187,21 @@
     line-height: 2rem;
   }
 }
-.shopFavorite{
-  .inner{
-    background: url("./images/shop_favorite.png") left center no-repeat;
-    -webkit-background-size: auto 1.8rem;
-    background-size: auto 1.8rem;
-    padding-left: 3rem;
-    line-height: 2rem;
-  }
-}
 .favorite{
   display: flex;
   display: -webkit-flex;
   height: 3.5rem;
-  /*文本基线对齐(项目的第一行文字的基线对齐)*/
   -ms-align-items: stretch;
   align-items: stretch;
   color: #fff;
   font-size: @font-size-small;
-  background-color: #f3c800;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
 .userinfo{
   height: 10rem;
   position: relative;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 .user{
   height: 6rem;
@@ -184,7 +222,7 @@
     width: 1.1rem;
     height: 1.9rem;
     top: 50%;
-    right: 2rem;
+    right: 6rem;
     -webkit-transform: translateY(-50%);
     -ms-transform: translateY(-50%);
     -o-transform: translateY(-50%);
@@ -203,9 +241,4 @@
   padding-left: 2.9rem;
   font-size: 1rem;
 }
-
-
-
-
-
 </style>
