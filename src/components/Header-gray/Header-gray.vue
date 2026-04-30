@@ -24,7 +24,10 @@ export default {
   line-height: 4.5rem;
   background-color: #f9fafd;
   position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
+  max-width: 750px;
   text-align: center;
   z-index: 2;
   font-size: 1.4rem;
