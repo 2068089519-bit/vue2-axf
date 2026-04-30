@@ -244,10 +244,18 @@ export default {
   background: #fff;
   border-radius: 0.6rem;
   transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  
+  &:hover{
+    background: #f8f9fa;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    transform: translateY(-2px);
+  }
   
   &:active{
     transform: scale(0.98);
-    background: #f8f9fa;
+    background: #f0f0f0;
   }
 }
 .acts-category-item-goodsList>li:nth-child(3n-1){
@@ -283,6 +291,13 @@ export default {
   background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
   box-shadow: 0 2px 6px rgba(245, 87, 108, 0.4);
   transition: all 0.3s ease;
+  cursor: pointer;
+  user-select: none;
+  
+  &:hover{
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(245, 87, 108, 0.5);
+  }
   
   &:active{
     transform: scale(0.9);

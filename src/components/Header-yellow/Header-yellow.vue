@@ -118,6 +118,12 @@ header{
   justify-content: center;
   cursor: pointer;
   transition: all 0.3s ease;
+  user-select: none;
+  
+  &:hover{
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(245, 87, 108, 0.4);
+  }
   
   &:active{
     transform: scale(0.95);

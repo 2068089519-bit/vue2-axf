@@ -72,6 +72,7 @@ nav{
   height: 5rem;
   background-color: #fff;
   display: flex;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
   a{
     flex: 1;
     height: 4rem;
@@ -79,6 +80,14 @@ nav{
     text-align: center;
     color: #777;
     position: relative;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    user-select: none;
+    
+    &:hover{
+      background-color: #f8f9fa;
+    }
+    
     span{
       display: block;
       width: 100%;
@@ -87,6 +96,7 @@ nav{
       background-position: center 0;
       margin-bottom: .5rem;
       background-repeat: no-repeat;
+      transition: all 0.3s ease;
     }
   }
 }

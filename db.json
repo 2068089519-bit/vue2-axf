@@ -4,60 +4,192 @@
       "id": 1,
       "bannar_img": "https://images.unsplash.com/photo-1542838132-92c53300491e?w=750&h=300&fit=crop",
       "cids": [
-        { "cid_id": 1, "name": "牛奶饮品" },
-        { "cid_id": 2, "name": "酸奶" },
-        { "cid_id": 3, "name": "奶酪" },
-        { "cid_id": 4, "name": "乳饮料" }
+        {
+          "cid_id": 1,
+          "name": "牛奶饮品"
+        },
+        {
+          "cid_id": 2,
+          "name": "酸奶"
+        },
+        {
+          "cid_id": 3,
+          "name": "奶酪"
+        },
+        {
+          "cid_id": 4,
+          "name": "乳饮料"
+        }
       ],
       "products": [
-        { "cidId": 0, "product_id": 1, "product_img": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=200&h=200&fit=crop", "product_name": "蒙牛纯牛奶", "price": 3.5, "unit": 250 },
-        { "cidId": 1, "product_id": 2, "product_img": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=200&h=200&fit=crop", "product_name": "伊利原味酸奶", "price": 5.8, "unit": 200 },
-        { "cidId": 2, "product_id": 3, "product_img": "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=200&h=200&fit=crop", "product_name": "光明鲜牛奶", "price": 8.9, "unit": 950 }
+        {
+          "cidId": 0,
+          "product_id": 1,
+          "product_img": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=200&h=200&fit=crop",
+          "product_name": "蒙牛纯牛奶",
+          "price": 3.5,
+          "unit": 250
+        },
+        {
+          "cidId": 1,
+          "product_id": 2,
+          "product_img": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=200&h=200&fit=crop",
+          "product_name": "伊利原味酸奶",
+          "price": 5.8,
+          "unit": 200
+        },
+        {
+          "cidId": 2,
+          "product_id": 3,
+          "product_img": "https://images.unsplash.com/photo-1486297678162-eb2a19b0a32d?w=200&h=200&fit=crop",
+          "product_name": "光明鲜牛奶",
+          "price": 8.9,
+          "unit": 950
+        }
       ]
     },
     {
       "id": 2,
       "bannar_img": "https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=750&h=300&fit=crop",
       "cids": [
-        { "cid_id": 5, "name": "薯片" },
-        { "cid_id": 6, "name": "饼干" },
-        { "cid_id": 7, "name": "坚果" },
-        { "cid_id": 8, "name": "糖果" }
+        {
+          "cid_id": 5,
+          "name": "薯片"
+        },
+        {
+          "cid_id": 6,
+          "name": "饼干"
+        },
+        {
+          "cid_id": 7,
+          "name": "坚果"
+        },
+        {
+          "cid_id": 8,
+          "name": "糖果"
+        }
       ],
       "products": [
-        { "cidId": 1, "product_id": 4, "product_img": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=200&h=200&fit=crop", "product_name": "乐事薯片", "price": 9.9, "unit": 75 },
-        { "cidId": 2, "product_id": 5, "product_img": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=200&h=200&fit=crop", "product_name": "奥利奥饼干", "price": 12.8, "unit": 97 },
-        { "cidId": 3, "product_id": 6, "product_img": "https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=200&h=200&fit=crop", "product_name": "恰恰香瓜子", "price": 15.9, "unit": 160 }
+        {
+          "cidId": 1,
+          "product_id": 4,
+          "product_img": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=200&h=200&fit=crop",
+          "product_name": "乐事薯片",
+          "price": 9.9,
+          "unit": 75
+        },
+        {
+          "cidId": 2,
+          "product_id": 5,
+          "product_img": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=200&h=200&fit=crop",
+          "product_name": "奥利奥饼干",
+          "price": 12.8,
+          "unit": 97
+        },
+        {
+          "cidId": 3,
+          "product_id": 6,
+          "product_img": "https://images.unsplash.com/photo-1599599810694-b5b37304c041?w=200&h=200&fit=crop",
+          "product_name": "恰恰香瓜子",
+          "price": 15.9,
+          "unit": 160
+        }
       ]
     },
     {
       "id": 3,
       "bannar_img": "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=750&h=300&fit=crop",
       "cids": [
-        { "cid_id": 9, "name": "可乐" },
-        { "cid_id": 10, "name": "果汁" },
-        { "cid_id": 11, "name": "茶饮" },
-        { "cid_id": 12, "name": "运动饮料" }
+        {
+          "cid_id": 9,
+          "name": "可乐"
+        },
+        {
+          "cid_id": 10,
+          "name": "果汁"
+        },
+        {
+          "cid_id": 11,
+          "name": "茶饮"
+        },
+        {
+          "cid_id": 12,
+          "name": "运动饮料"
+        }
       ],
       "products": [
-        { "cidId": 0, "product_id": 7, "product_img": "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=200&h=200&fit=crop", "product_name": "可口可乐", "price": 3.5, "unit": 330 },
-        { "cidId": 1, "product_id": 8, "product_img": "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=200&h=200&fit=crop", "product_name": "美汁源果粒橙", "price": 6.5, "unit": 450 },
-        { "cidId": 2, "product_id": 9, "product_img": "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=200&h=200&fit=crop", "product_name": "康师傅红茶", "price": 3.0, "unit": 500 }
+        {
+          "cidId": 0,
+          "product_id": 7,
+          "product_img": "https://images.unsplash.com/photo-1554866585-cd94860890b7?w=200&h=200&fit=crop",
+          "product_name": "可口可乐",
+          "price": 3.5,
+          "unit": 330
+        },
+        {
+          "cidId": 1,
+          "product_id": 8,
+          "product_img": "https://images.unsplash.com/photo-1621506289937-a8e4df240d0b?w=200&h=200&fit=crop",
+          "product_name": "美汁源果粒橙",
+          "price": 6.5,
+          "unit": 450
+        },
+        {
+          "cidId": 2,
+          "product_id": 9,
+          "product_img": "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=200&h=200&fit=crop",
+          "product_name": "康师傅红茶",
+          "price": 3,
+          "unit": 500
+        }
       ]
     },
     {
       "id": 4,
       "bannar_img": "https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=750&h=300&fit=crop",
       "cids": [
-        { "cid_id": 13, "name": "苹果" },
-        { "cid_id": 14, "name": "香蕉" },
-        { "cid_id": 15, "name": "葡萄" },
-        { "cid_id": 16, "name": "柑橘" }
+        {
+          "cid_id": 13,
+          "name": "苹果"
+        },
+        {
+          "cid_id": 14,
+          "name": "香蕉"
+        },
+        {
+          "cid_id": 15,
+          "name": "葡萄"
+        },
+        {
+          "cid_id": 16,
+          "name": "柑橘"
+        }
       ],
       "products": [
-        { "cidId": 0, "product_id": 10, "product_img": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=200&h=200&fit=crop", "product_name": "红富士苹果", "price": 9.8, "unit": 500 },
-        { "cidId": 1, "product_id": 11, "product_img": "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=200&h=200&fit=crop", "product_name": "进口香蕉", "price": 5.9, "unit": 500 },
-        { "cidId": 2, "product_id": 12, "product_img": "https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=200&h=200&fit=crop", "product_name": "阳光玫瑰葡萄", "price": 29.9, "unit": 500 }
+        {
+          "cidId": 0,
+          "product_id": 10,
+          "product_img": "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=200&h=200&fit=crop",
+          "product_name": "红富士苹果",
+          "price": 9.8,
+          "unit": 500
+        },
+        {
+          "cidId": 1,
+          "product_id": 11,
+          "product_img": "https://images.unsplash.com/photo-1571771894821-ce9b6c11b08e?w=200&h=200&fit=crop",
+          "product_name": "进口香蕉",
+          "price": 5.9,
+          "unit": 500
+        },
+        {
+          "cidId": 2,
+          "product_id": 12,
+          "product_img": "https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=200&h=200&fit=crop",
+          "product_name": "阳光玫瑰葡萄",
+          "price": 29.9,
+          "unit": 500
+        }
       ]
     }
   ],
@@ -68,10 +200,18 @@
       "category_img": "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=750&h=180&fit=crop",
       "color": "#FF6B6B",
       "cids": [
-        { "name": "纯牛奶" },
-        { "name": "酸奶" },
-        { "name": "奶酪" },
-        { "name": "乳饮料" }
+        {
+          "name": "纯牛奶"
+        },
+        {
+          "name": "酸奶"
+        },
+        {
+          "name": "奶酪"
+        },
+        {
+          "name": "乳饮料"
+        }
       ],
       "products": []
     },
@@ -81,10 +221,18 @@
       "category_img": "https://images.unsplash.com/photo-1621939514649-280e2ee25f60?w=750&h=180&fit=crop",
       "color": "#4ECDC4",
       "cids": [
-        { "name": "薯片" },
-        { "name": "饼干" },
-        { "name": "坚果" },
-        { "name": "糖果" }
+        {
+          "name": "薯片"
+        },
+        {
+          "name": "饼干"
+        },
+        {
+          "name": "坚果"
+        },
+        {
+          "name": "糖果"
+        }
       ],
       "products": []
     },
@@ -94,10 +242,18 @@
       "category_img": "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=750&h=180&fit=crop",
       "color": "#45B7D1",
       "cids": [
-        { "name": "碳酸饮料" },
-        { "name": "果汁" },
-        { "name": "茶饮" },
-        { "name": "功能饮料" }
+        {
+          "name": "碳酸饮料"
+        },
+        {
+          "name": "果汁"
+        },
+        {
+          "name": "茶饮"
+        },
+        {
+          "name": "功能饮料"
+        }
       ],
       "products": []
     },
@@ -107,10 +263,18 @@
       "category_img": "https://images.unsplash.com/photo-1610348725531-843dff563e2c?w=750&h=180&fit=crop",
       "color": "#96CEB4",
       "cids": [
-        { "name": "苹果" },
-        { "name": "香蕉" },
-        { "name": "葡萄" },
-        { "name": "柑橘" }
+        {
+          "name": "苹果"
+        },
+        {
+          "name": "香蕉"
+        },
+        {
+          "name": "葡萄"
+        },
+        {
+          "name": "柑橘"
+        }
       ],
       "products": []
     },
@@ -120,10 +284,18 @@
       "category_img": "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=750&h=180&fit=crop",
       "color": "#DDA0DD",
       "cids": [
-        { "name": "食用油" },
-        { "name": "食盐" },
-        { "name": "酱油" },
-        { "name": "醋" }
+        {
+          "name": "食用油"
+        },
+        {
+          "name": "食盐"
+        },
+        {
+          "name": "酱油"
+        },
+        {
+          "name": "醋"
+        }
       ],
       "products": []
     },
@@ -133,10 +305,18 @@
       "category_img": "https://images.unsplash.com/photo-1607623814075-e51df1bdc82f?w=750&h=180&fit=crop",
       "color": "#FFB6C1",
       "cids": [
-        { "name": "猪肉" },
-        { "name": "鸡肉" },
-        { "name": "牛肉" },
-        { "name": "鸡蛋" }
+        {
+          "name": "猪肉"
+        },
+        {
+          "name": "鸡肉"
+        },
+        {
+          "name": "牛肉"
+        },
+        {
+          "name": "鸡蛋"
+        }
       ],
       "products": []
     },
@@ -146,10 +326,18 @@
       "category_img": "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=750&h=180&fit=crop",
       "color": "#87CEEB",
       "cids": [
-        { "name": "速冻饺子" },
-        { "name": "冰淇淋" },
-        { "name": "速冻包子" },
-        { "name": "速冻汤圆" }
+        {
+          "name": "速冻饺子"
+        },
+        {
+          "name": "冰淇淋"
+        },
+        {
+          "name": "速冻包子"
+        },
+        {
+          "name": "速冻汤圆"
+        }
       ],
       "products": []
     },
@@ -159,10 +347,18 @@
       "category_img": "https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?w=750&h=180&fit=crop",
       "color": "#FFA07A",
       "cids": [
-        { "name": "方便面" },
-        { "name": "火腿肠" },
-        { "name": "罐头" },
-        { "name": "自热米饭" }
+        {
+          "name": "方便面"
+        },
+        {
+          "name": "火腿肠"
+        },
+        {
+          "name": "罐头"
+        },
+        {
+          "name": "自热米饭"
+        }
       ],
       "products": []
     },
@@ -172,10 +368,18 @@
       "category_img": "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=750&h=180&fit=crop",
       "color": "#98D8C8",
       "cids": [
-        { "name": "纸巾" },
-        { "name": "洗衣液" },
-        { "name": "洗洁精" },
-        { "name": "垃圾袋" }
+        {
+          "name": "纸巾"
+        },
+        {
+          "name": "洗衣液"
+        },
+        {
+          "name": "洗洁精"
+        },
+        {
+          "name": "垃圾袋"
+        }
       ],
       "products": []
     },
@@ -185,10 +389,18 @@
       "category_img": "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=750&h=180&fit=crop",
       "color": "#F7DC6F",
       "cids": [
-        { "name": "洗发水" },
-        { "name": "沐浴露" },
-        { "name": "牙膏" },
-        { "name": "护肤品" }
+        {
+          "name": "洗发水"
+        },
+        {
+          "name": "沐浴露"
+        },
+        {
+          "name": "牙膏"
+        },
+        {
+          "name": "护肤品"
+        }
       ],
       "products": []
     }
@@ -475,7 +687,7 @@
         "big": "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=400&h=400&fit=crop"
       },
       "name": "康师傅冰红茶 500ml",
-      "price": 3.0,
+      "price": 3,
       "unit": 500,
       "brand": "康师傅",
       "expiration_date": 365,
@@ -492,7 +704,7 @@
         "big": "https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=400&h=400&fit=crop"
       },
       "name": "康师傅绿茶 500ml",
-      "price": 3.0,
+      "price": 3,
       "unit": 500,
       "brand": "康师傅",
       "expiration_date": 365,
@@ -509,7 +721,7 @@
         "big": "https://images.unsplash.com/photo-1625772299848-391b6a87d7b3?w=400&h=400&fit=crop"
       },
       "name": "红牛维生素功能饮料 250ml",
-      "price": 6.0,
+      "price": 6,
       "unit": 250,
       "brand": "红牛",
       "expiration_date": 365,
@@ -963,7 +1175,13 @@
       "y": 23.138287
     }
   ],
-  "users": [],
+  "users": [
+    {
+      "phone": "15940661413",
+      "selectSite": {},
+      "id": 1
+    }
+  ],
   "carts": [],
   "sites": [],
   "favors": []
