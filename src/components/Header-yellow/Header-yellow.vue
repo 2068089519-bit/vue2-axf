@@ -1,11 +1,49 @@
 <template>
   <header>
     <div class="header-content">
-      <span>人民公园 12</span>
+      <img class="logo" :src="logoImg" alt="爱蜂logo">
+      <span>爱蜂</span>
     </div>
-    <span class="search">搜索</span>
+    <div class="search-container">
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="搜索商品" 
+        v-model="searchText"
+        @keyup.enter="handleSearch"
+        @input="handleInputChange"
+      >
+      <div class="search-btn" @click="handleSearch">
+        <img :src="searchIcon" alt="搜索">
+      </div>
+    </div>
   </header>
 </template>
+<script>
+import logoImg from '@/assets/logo.png'
+import searchIcon from './images/serach.png'
+export default {
+  data () {
+    return {
+      logoImg,
+      searchIcon,
+      searchText: ''
+    }
+  },
+  methods: {
+    handleSearch () {
+      if (this.searchText.trim()) {
+        this.$emit('search', this.searchText.trim())
+      }
+    },
+    handleInputChange () {
+      if (this.searchText.trim()) {
+        this.$emit('search-input', this.searchText.trim())
+      }
+    }
+  }
+}
+</script>
 <style lang="less" scoped>
 @import url("../../styles/var.less");
 @import url("../../styles/mixin.less");
@@ -16,35 +54,79 @@ header{
   width: 100%;
   height: 4.5rem;
   z-index: 3;
-  background-color: @color-background;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  padding: 0 1rem;
+  box-sizing: border-box;
+  box-shadow: 0 2px 10px rgba(102, 126, 234, 0.3);
 }
 .header-content{
-  position: absolute;
-  left: 6rem;
-  right: 6rem;
-  height: 4.5rem;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  margin-right: 1rem;
+  flex-shrink: 0;
+  
+  .logo{
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-right: 0.6rem;
+    border-radius: 0.4rem;
+  }
+  
   span{
-    line-height: 4.5rem;
     font-weight: 700;
-    font-size: 1.4rem;
+    font-size: 1.6rem;
+    color: #fff;
     &:after{
       content: "▼";
+      font-size: 1rem;
+      margin-left: 0.3rem;
+      color: rgba(255,255,255,0.8);
     }
   }
 }
-.search{
+.search-container{
+  flex: 1;
+  display: flex;
+  align-items: center;
+  background-color: rgba(255,255,255,0.95);
+  border-radius: 2rem;
+  height: 2.8rem;
+  padding: 0 0.5rem 0 1rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.search-input{
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 1.2rem;
+  color: #333;
+  &::placeholder{
+    color: #999;
+  }
+}
+.search-btn{
   .extend-click();
-  position: absolute;
-  right: 1rem;
-  width: 6rem;
-  height: 4.4rem;
-  background-image: url("./images/serach.png");
-  background-repeat: no-repeat;
-  -webkit-background-size: auto 2.5rem;
-  background-size: auto 2.5rem;
-  background-position: right .5rem;
-  text-align: right;
-  line-height: 7rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  
+  &:active{
+    transform: scale(0.95);
+  }
+  
+  img{
+    width: 1.4rem;
+    height: 1.4rem;
+    filter: brightness(0) invert(1);
+  }
 }
 </style>

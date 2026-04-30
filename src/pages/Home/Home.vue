@@ -1,24 +1,29 @@
 <template>
   <div class="home">
-    <HeaderYellow/>
+    <HeaderYellow @search="handleSearch" @search-input="handleSearchInput"/>
     <div class="main">
       <!-- bannar轮播图 -->
-      <div class="bannar">
+      <div class="bannar" v-if="!isSearching">
         <mt-swipe :auto="4000">
           <mt-swipe-item v-for="(item, index) in bannar" :key="item.id">
             <img v-lazy="item.bannar_img">
           </mt-swipe-item>
         </mt-swipe>
       </div>
+      <!-- 搜索结果标题 -->
+      <div class="search-result-title" v-if="isSearching">
+        搜索结果："{{searchKeyword}}"
+        <span class="clear-search" @click="clearSearch">×</span>
+      </div>
       <!-- 首页商品列表 -->
       <ul class="acts-category">
-        <li class="acts-category-item" v-for="(item, index) in computedCategories" :key="item.id">
+        <li class="acts-category-item" v-for="(item, index) in filteredCategories" :key="item.id">
           <!-- 列表的标题 -->
           <div class="acts-category-title">
             <span :style="{color: item.color, 'border-color': item.color}">{{item.name}}</span>
-            <a href="#/category">更多&gt;</a>
+            <a href="#/category" v-if="!isSearching">更多&gt;</a>
           </div>
-          <img class="category-item-banner" :src="item.category_img">
+          <img class="category-item-banner" :src="item.category_img" v-if="!isSearching">
           <ul class="acts-category-item-goodsList">
             <router-link tag="li" v-for="(product, ind) in item.products" :key="product.id" v-if="ind < 3" :to="'/product-item/' + product.id">
               <img v-lazy="product.imgs.min" :ref="'home' + product.id">
@@ -35,6 +40,10 @@
           </ul>
         </li>
       </ul>
+      <!-- 无搜索结果提示 -->
+      <div class="no-result" v-if="isSearching && filteredCategories.length === 0">
+        <p>未找到相关商品</p>
+      </div>
     </div>
   </div>
 </template>
@@ -45,6 +54,8 @@ export default {
   data () {
     return {
       bannar: [],
+      searchKeyword: '',
+      isSearching: false
     }
   },
   created () {
@@ -61,12 +72,49 @@ export default {
     computedCategories () {
       return this.$store.state.computedCategories
     },
+    filteredCategories () {
+      if (!this.isSearching || !this.searchKeyword.trim()) {
+        return this.computedCategories
+      }
+      
+      const keyword = this.searchKeyword.toLowerCase().trim()
+      const result = []
+      
+      this.computedCategories.forEach(category => {
+        const filteredProducts = category.products.filter(product => {
+          return product.name.toLowerCase().includes(keyword)
+        })
+        
+        if (filteredProducts.length > 0) {
+          result.push({
+            ...category,
+            products: filteredProducts
+          })
+        }
+      })
+      
+      return result
+    },
     // 用户信息对象
     user () {
       return this.$store.state.user
     }
   },
   methods: {
+    handleSearch (keyword) {
+      this.searchKeyword = keyword
+      this.isSearching = true
+    },
+    handleSearchInput (keyword) {
+      if (keyword) {
+        this.searchKeyword = keyword
+        this.isSearching = true
+      }
+    },
+    clearSearch () {
+      this.searchKeyword = ''
+      this.isSearching = false
+    },
     // 添加到购物车
     addCart (product) {
       // 首先验证是否登陆
@@ -117,28 +165,72 @@ export default {
     width: 100%;
   }
 }
+.search-result-title{
+  padding: 1rem 1.2rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  font-size: 1.3rem;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  
+  .clear-search{
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    
+    &:active{
+      background: rgba(255,255,255,0.4);
+      transform: scale(0.95);
+    }
+  }
+}
+.no-result{
+  padding: 4rem 2rem;
+  text-align: center;
+  
+  p{
+    color: #999;
+    font-size: 1.4rem;
+  }
+}
 .acts-category-item{
   background-color: #fff;
   padding: 1.4rem 0.9rem;
+  margin-bottom: 0.8rem;
+  border-radius: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 } 
 .acts-category-title{
   overflow: hidden;
+  margin-bottom: 0.8rem;
 }
 .acts-category-title>span{
   float: left;
-  border-left: 0.8rem solid #eb4084;
-  color: #eb4084;
+  border-left: 0.4rem solid #667eea;
+  color: #667eea;
   text-indent: 0.6rem;
-  font-size: 1.4rem;
+  font-size: 1.5rem;
+  font-weight: 600;
 }
 .acts-category-title>a{
   float: right;
-  color: #a6a6a6;
-  font-size: 1.3rem;
+  color: #667eea;
+  font-size: 1.2rem;
+  text-decoration: none;
 }
 .category-item-banner{
   width: 100%;
   margin: 0.9rem 0;
+  border-radius: 0.6rem;
 }
 .acts-category-item-goodsList{
   overflow: hidden;
@@ -149,20 +241,30 @@ export default {
   float: left;
   text-align: center;
   font-size: 1.2rem;
+  background: #fff;
+  border-radius: 0.6rem;
+  transition: all 0.3s ease;
+  
+  &:active{
+    transform: scale(0.98);
+    background: #f8f9fa;
+  }
 }
 .acts-category-item-goodsList>li:nth-child(3n-1){
   width: 33.33333%;
-  border-left: 0.1rem solid #e5e5e5;
-  border-right: 0.1rem solid #e5e5e5;
+  border-left: 0.1rem solid #f0f0f0;
+  border-right: 0.1rem solid #f0f0f0;
   box-sizing: border-box;
 }
 .acts-category-item-goodsList>li>img{
-  width: 7.4rem;
-  height: 7.4rem;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 0.4rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
 }
 .product-specifics{
   overflow: hidden;
-  margin-top: 2rem;
+  margin-top: 1.5rem;
 }
 .product-specifics-left{
   float: left;
@@ -170,27 +272,41 @@ export default {
 }
 .product-specifics-right{
   float: right;
-  width: 3rem;
-  height: 3rem;
-  border: 0.1rem solid #dee0dd;
+  width: 2.6rem;
+  height: 2.6rem;
+  border: none;
   border-radius: 50%;
-  font-size: 2rem;
-  color: #ff3910;
+  font-size: 1.8rem;
+  color: #fff;
   text-align: center;
-  line-height: 3rem;
+  line-height: 2.6rem;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  box-shadow: 0 2px 6px rgba(245, 87, 108, 0.4);
+  transition: all 0.3s ease;
+  
+  &:active{
+    transform: scale(0.9);
+    box-shadow: 0 1px 4px rgba(245, 87, 108, 0.3);
+  }
 }
 .product-specifics-left>p:nth-child(1){
-  color: #acacac;
+  color: #999;
+  font-size: 1.1rem;
 }
 .product-specifics-left>p:nth-child(2){
-  color: #e44619;
+  color: #f5576c;
+  font-weight: 600;
+  font-size: 1.3rem;
 }
 .category-name{
   white-space: nowrap;
   text-overflow:ellipsis;
   overflow: hidden;
   vertical-align: top;
-  text-align: -webkit-match-parent;
+  text-align: center;
+  margin-top: 0.6rem;
+  font-weight: 500;
+  color: #333;
 }
 </style>
 
