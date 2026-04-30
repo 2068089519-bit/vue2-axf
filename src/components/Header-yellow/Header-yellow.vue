@@ -51,7 +51,10 @@ export default {
 header{
   position: fixed;
   top: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
+  max-width: 750px;
   height: 4.5rem;
   z-index: 3;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);

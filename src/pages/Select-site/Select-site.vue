@@ -35,6 +35,29 @@ import _ from 'underscore'
 import jsonp from 'jsonp'
 import HeaderGray from '@/components/Header-gray/Header-gray'
 let ak = 'VM1vQhGjq8KwvOPgI5WSM3NWPCaLNksa'
+let mapLoaded = false
+
+function loadBMapScript () {
+  return new Promise((resolve, reject) => {
+    if (window.BMap) {
+      mapLoaded = true
+      resolve()
+      return
+    }
+    const script = document.createElement('script')
+    script.type = 'text/javascript'
+    script.src = `http://api.map.baidu.com/api?v=2.0&ak=${ak}&callback=initBMapCallback`
+    script.onerror = () => {
+      reject(new Error('地图API加载失败'))
+    }
+    window.initBMapCallback = () => {
+      mapLoaded = true
+      resolve()
+    }
+    document.head.appendChild(script)
+  })
+}
+
 export default {
   components: {
     HeaderGray
@@ -55,7 +78,7 @@ export default {
     }
   },
   // 应该在dom结构创建完成后执行初始化地图的操作
-  mounted () {
+  async mounted () {
     let that = this
     if (this.selectedCity === '') {
       this.$msg('提示', '您没有选择城市')
@@ -78,10 +101,10 @@ export default {
                 this.y = this.citys[i].y
               }
             }
-            // 初始化地图
-            initBMap()
             // 初始化候选地址列表
             initSiteList()
+            // 尝试加载地图API并初始化地图
+            tryLoadBMapAndInit()
           })
       } else {
         // 有地址
@@ -91,10 +114,21 @@ export default {
         
         // 初始化候选地址列表
         initSiteList()
-        // 初始化地图
-        initBMap()
+        // 尝试加载地图API并初始化地图
+        tryLoadBMapAndInit()
       }
     }
+    
+    function tryLoadBMapAndInit () {
+      loadBMapScript()
+        .then(() => {
+          initBMap()
+        })
+        .catch(err => {
+          console.log('地图API加载失败，将仅使用地址列表功能:', err)
+        })
+    }
+    
     // 初始化候选地址列表
     function initSiteList () {
       let bMapApi = `http://api.map.baidu.com/place/v2/search?query=${that.key}&region=${that.selectedCity}&output=json&ak=${ak}`

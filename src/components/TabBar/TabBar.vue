@@ -68,7 +68,10 @@ export default {
 nav{
   position: fixed;
   bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
   width: 100%;
+  max-width: 750px;
   height: 5rem;
   background-color: #fff;
   display: flex;
