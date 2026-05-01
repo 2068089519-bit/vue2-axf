@@ -476,12 +476,15 @@ export default {
 .footer-action {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 750px;
   padding: 1rem 1.5rem;
   background: #fff;
   box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
   z-index: 10;
+  box-sizing: border-box;
 }
 
 .save-btn {

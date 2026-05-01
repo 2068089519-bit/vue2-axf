@@ -59,6 +59,31 @@
               <input type="text" placeholder="可输入100字以内特殊要求内容" class="group-comment-input"/>
             </div>
           </div>
+          
+          <!-- 优惠券选择区域 -->
+          <div class="coupon-section spline-top" v-if="hasChecked">
+            <div class="coupon-select-wrapper" @click="openCouponSelect">
+              <div class="coupon-select-left">
+                <span class="coupon-icon">🎫</span>
+                <span class="coupon-label">优惠券</span>
+              </div>
+              <div class="coupon-select-right">
+                <template v-if="selectedCoupon">
+                  <span class="coupon-selected-name">{{selectedCoupon.name}}</span>
+                  <span class="coupon-selected-discount" v-if="selectedCoupon.type === 'fixed'">-¥{{selectedCoupon.discount}}</span>
+                  <span class="coupon-selected-discount" v-else>-{{selectedCoupon.discount * 10}}折</span>
+                </template>
+                <template v-else>
+                  <span class="coupon-placeholder">
+                    <span v-if="availableCouponsForUse.length > 0">{{availableCouponsForUse.length}}张可用</span>
+                    <span v-else>暂无可用</span>
+                  </span>
+                </template>
+                <span class="coupon-arrow">›</span>
+              </div>
+            </div>
+          </div>
+          
           <div class="cart-list">
             <div 
               class="cart-item spline-bottom" 
@@ -94,7 +119,21 @@
               <span class="footer-text" @click="deleteChecked" v-if="checkedCount > 0">删除选中({{checkedCount}})</span>
             </div>
             <div class="footer-right">
-              <span class="total-text">共：<span class="redfont">￥{{total.toFixed(2)}}</span></span>
+              <div class="price-info">
+                <div class="price-row" v-if="selectedCoupon">
+                  <span class="price-label">原价：</span>
+                  <span class="price-original">￥{{total.toFixed(2)}}</span>
+                </div>
+                <div class="price-row" v-if="selectedCoupon">
+                  <span class="price-label">优惠：</span>
+                  <span class="price-discount">-￥{{discountAmount.toFixed(2)}}</span>
+                </div>
+                <div class="price-row">
+                  <span class="price-label" v-if="selectedCoupon">实付：</span>
+                  <span class="price-label" v-else>共：</span>
+                  <span class="redfont price-final">￥{{finalTotal.toFixed(2)}}</span>
+                </div>
+              </div>
               <span class="group-btn yellowbg" @click="goCheckout" :class="{'disabled': !hasChecked}">
                 结算({{checkedCount}})
               </span>
@@ -118,6 +157,11 @@ import HeaderGray from '@/components/Header-gray/Header-gray'
 export default {
   components: {
     HeaderGray
+  },
+  data () {
+    return {
+      showCouponSelect: false
+    }
   },
   created () {
     if (!this.user.id) {
@@ -144,8 +188,33 @@ export default {
     user () {
       return this.$store.state.user
     },
+    coupons () {
+      return this.$store.state.coupons
+    },
+    selectedCoupon () {
+      return this.$store.state.selectedCoupon
+    },
     total () {
       return this.$store.getters.total
+    },
+    availableCouponsForUse () {
+      return this.coupons.filter(coupon => {
+        if (coupon.used) return false
+        if (this.total < coupon.minAmount) return false
+        return true
+      })
+    },
+    discountAmount () {
+      if (!this.selectedCoupon) return 0
+      const coupon = this.selectedCoupon
+      if (coupon.type === 'fixed') {
+        return coupon.discount
+      } else {
+        return this.total * (1 - coupon.discount)
+      }
+    },
+    finalTotal () {
+      return Math.max(0, this.total - this.discountAmount)
     },
     checkedAll () {
       if (this.carts.length === 0) return false
@@ -238,14 +307,68 @@ export default {
           }
         })
     },
+    openCouponSelect () {
+      if (this.availableCouponsForUse.length === 0) {
+        if (this.coupons.filter(c => !c.used).length === 0) {
+          this.$msg('提示', '暂无可用优惠券，去领券中心领取吧~')
+            .then(() => {
+              this.$router.push('/coupon-center')
+            })
+        } else {
+          this.$msg('提示', '当前金额不满足优惠券使用条件')
+        }
+        return
+      }
+      
+      let buttons = []
+      this.availableCouponsForUse.forEach(coupon => {
+        let btnText = coupon.type === 'fixed' 
+          ? `${coupon.name} - 减¥${coupon.discount} (满${coupon.minAmount})`
+          : `${coupon.name} - ${coupon.discount * 10}折 (满${coupon.minAmount})`
+        buttons.push({
+          text: btnText,
+          value: coupon.id
+        })
+      })
+      
+      if (!this.selectedCoupon) {
+        buttons.unshift({
+          text: '不使用优惠券',
+          value: null
+        })
+      } else {
+        buttons.unshift({
+          text: '不使用优惠券',
+          value: null
+        })
+      }
+      
+      this.$msg('选择优惠券', '请选择要使用的优惠券')
+    },
+    selectCoupon (coupon) {
+      if (coupon) {
+        this.$store.dispatch('selectCoupon', coupon)
+      } else {
+        this.$store.dispatch('deselectCoupon')
+      }
+    },
     goCheckout () {
       if (!this.hasChecked) {
         this.$msg('提示', '请先选择要结算的商品')
         return
       }
+      
+      if (this.selectedCoupon) {
+        this.$store.commit('USE_COUPON', this.selectedCoupon.id)
+        this.$store.dispatch('deselectCoupon')
+      }
+      
       this.$store.dispatch('createOrder', {
         items: this.checkedItems,
-        total: this.total,
+        total: this.finalTotal,
+        originalTotal: this.total,
+        discount: this.discountAmount,
+        usedCoupon: this.selectedCoupon,
         address: this.user.selectSite
       })
         .then(res => {
@@ -268,7 +391,7 @@ export default {
   left: 0;
   right: 0;
   bottom: 5rem;
-  background: #f5f5f5;
+  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
 }
 .main{
   bottom: 0;
@@ -277,26 +400,23 @@ export default {
 .receive{
   font-size: @font-size-medium;
   font-weight: 400;
-  background-image: url("./images/cart-bg.png"),url("./images/cart-bg.png");
-  background-position: left top,left bottom;
-  background-repeat: repeat-x;
-  -webkit-background-size: auto 0.3rem;
-  background-size: auto 0.3rem;
-  background-color: #fff;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   margin: 1rem;
-  border-radius: 0.8rem;
+  border-radius: 1rem;
   overflow: hidden;
-  padding: 0.5rem 0;
+  padding: 1rem;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 .receive th{
   padding: .5rem 1rem .5rem 1.5rem;
   text-align: left;
   font-weight: 500;
-  color: #666;
+  color: rgba(255,255,255,0.8);
   width: 6rem;
 }
 .receive td{
-  color: #333;
+  color: #fff;
+  font-weight: 500;
 }
 .empty-notice{
   padding-top: 30%;
@@ -326,8 +446,9 @@ export default {
   font-size: 1.2rem;
   background-color: #fff;
   margin: 1rem;
-  border-radius: 0.8rem;
+  border-radius: 1rem;
   overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
 .cart-group .group-name{
   padding: 1rem 1.4rem;
@@ -419,6 +540,71 @@ export default {
     border-color: #667eea;
   }
 }
+
+.coupon-section{
+  background: #fff;
+  padding: 1rem 1.4rem;
+}
+
+.coupon-select-wrapper{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.8rem 0;
+  transition: all 0.3s ease;
+  
+  &:active{
+    opacity: 0.8;
+  }
+}
+
+.coupon-select-left{
+  display: flex;
+  align-items: center;
+}
+
+.coupon-icon{
+  font-size: 1.6rem;
+  margin-right: 0.5rem;
+}
+
+.coupon-label{
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #333;
+}
+
+.coupon-select-right{
+  display: flex;
+  align-items: center;
+}
+
+.coupon-selected-name{
+  font-size: 1.2rem;
+  color: #667eea;
+  font-weight: 500;
+  margin-right: 0.5rem;
+}
+
+.coupon-selected-discount{
+  font-size: 1.3rem;
+  color: #f5576c;
+  font-weight: 600;
+  margin-right: 0.5rem;
+}
+
+.coupon-placeholder{
+  font-size: 1.2rem;
+  color: #999;
+  margin-right: 0.3rem;
+}
+
+.coupon-arrow{
+  font-size: 1.4rem;
+  color: #667eea;
+  font-weight: bold;
+}
+
 .cart-list{
   padding: 0;
 }
@@ -541,9 +727,12 @@ export default {
   border-top: 1px solid #f0f0f0;
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 750px;
   z-index: 10;
+  box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
 }
 .footer-left{
   display: flex;
@@ -553,6 +742,44 @@ export default {
   display: flex;
   align-items: center;
 }
+
+.price-info{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-right: 1rem;
+  text-align: right;
+}
+
+.price-row{
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  line-height: 1.4;
+}
+
+.price-label{
+  font-size: 1rem;
+  color: #666;
+  margin-right: 0.3rem;
+}
+
+.price-original{
+  font-size: 1.1rem;
+  color: #999;
+  text-decoration: line-through;
+}
+
+.price-discount{
+  font-size: 1.2rem;
+  color: #667eea;
+  font-weight: 500;
+}
+
+.price-final{
+  font-size: 1.6rem !important;
+}
+
 .selectAll{
   display: flex;
   align-items: center;

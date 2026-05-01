@@ -471,5 +471,25 @@ export default {
           })
       }
     })
+  },
+  // 领取优惠券
+  receiveCoupon (store, coupon) {
+    return new Promise(function (resolve, reject) {
+      const exists = store.state.coupons.some(c => c.id === coupon.id)
+      if (exists) {
+        resolve({'msg': '您已经领取过该优惠券了'})
+      } else {
+        store.commit('ADD_COUPON', coupon)
+        resolve({'msg': '领取成功！'})
+      }
+    })
+  },
+  // 选择优惠券
+  selectCoupon (store, coupon) {
+    store.commit('SELECT_COUPON', coupon)
+  },
+  // 取消选择优惠券
+  deselectCoupon (store) {
+    store.commit('DESELECT_COUPON')
   }
 }

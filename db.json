@@ -1202,7 +1202,7 @@
       "product_name": "蒙牛纯牛奶 250ml",
       "product_price": 3.5,
       "checked": true,
-      "num": 1,
+      "num": 7,
       "id": 1
     },
     {
@@ -1214,6 +1214,16 @@
       "checked": true,
       "num": 1,
       "id": 2
+    },
+    {
+      "product_id": 1,
+      "userId": 1,
+      "product_img": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=150&h=150&fit=crop",
+      "product_name": "蒙牛纯牛奶 250ml",
+      "product_price": 3.5,
+      "checked": true,
+      "num": 2,
+      "id": 3
     }
   ],
   "sites": [
