@@ -150,13 +150,24 @@
         <router-link tag="span" class="theme-spline" to="/category">去逛逛</router-link>
       </div>
     </div>
+    
+    <!-- 优惠券选择弹窗 -->
+    <CouponSelect
+      :visible.sync="showCouponSelect"
+      :availableCoupons="coupons.filter(c => !c.used)"
+      :selectedCoupon="selectedCoupon"
+      :currentAmount="total"
+      @select-coupon="handleCouponSelect"
+    />
   </div>
 </template>
 <script>
 import HeaderGray from '@/components/Header-gray/Header-gray'
+import CouponSelect from '@/components/CouponSelect/CouponSelect'
 export default {
   components: {
-    HeaderGray
+    HeaderGray,
+    CouponSelect
   },
   data () {
     return {
@@ -308,42 +319,26 @@ export default {
         })
     },
     openCouponSelect () {
-      if (this.availableCouponsForUse.length === 0) {
-        if (this.coupons.filter(c => !c.used).length === 0) {
-          this.$msg('提示', '暂无可用优惠券，去领券中心领取吧~')
-            .then(() => {
-              this.$router.push('/coupon-center')
-            })
-        } else {
-          this.$msg('提示', '当前金额不满足优惠券使用条件')
-        }
+      if (this.coupons.filter(c => !c.used).length === 0) {
+        this.$msg('提示', '暂无可用优惠券，去领券中心领取吧~')
+          .then(() => {
+            this.$router.push('/coupon-center')
+          })
         return
       }
       
-      let buttons = []
-      this.availableCouponsForUse.forEach(coupon => {
-        let btnText = coupon.type === 'fixed' 
-          ? `${coupon.name} - 减¥${coupon.discount} (满${coupon.minAmount})`
-          : `${coupon.name} - ${coupon.discount * 10}折 (满${coupon.minAmount})`
-        buttons.push({
-          text: btnText,
-          value: coupon.id
-        })
-      })
-      
-      if (!this.selectedCoupon) {
-        buttons.unshift({
-          text: '不使用优惠券',
-          value: null
-        })
+      this.showCouponSelect = true
+    },
+    handleCouponSelect (coupon) {
+      if (coupon) {
+        if (this.total < coupon.minAmount) {
+          this.$msg('提示', '当前金额不满足该优惠券使用条件')
+          return
+        }
+        this.$store.dispatch('selectCoupon', coupon)
       } else {
-        buttons.unshift({
-          text: '不使用优惠券',
-          value: null
-        })
+        this.$store.dispatch('deselectCoupon')
       }
-      
-      this.$msg('选择优惠券', '请选择要使用的优惠券')
     },
     selectCoupon (coupon) {
       if (coupon) {
@@ -722,7 +717,7 @@ export default {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0 1rem;
+  padding: 0 0.8rem;
   background: #fff;
   border-top: 1px solid #f0f0f0;
   position: fixed;
@@ -733,65 +728,75 @@ export default {
   max-width: 750px;
   z-index: 10;
   box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+  box-sizing: border-box;
 }
 .footer-left{
   display: flex;
   align-items: center;
+  flex-shrink: 0;
+  min-width: 0;
 }
 .footer-right{
   display: flex;
   align-items: center;
+  flex: 1;
+  justify-content: flex-end;
+  min-width: 0;
 }
 
 .price-info{
   display: flex;
   flex-direction: column;
   justify-content: center;
-  margin-right: 1rem;
+  margin-right: 0.6rem;
   text-align: right;
+  flex-shrink: 0;
+  min-width: 0;
 }
 
 .price-row{
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  line-height: 1.4;
+  line-height: 1.3;
+  white-space: nowrap;
 }
 
 .price-label{
-  font-size: 1rem;
+  font-size: 0.9rem;
   color: #666;
-  margin-right: 0.3rem;
+  margin-right: 0.2rem;
 }
 
 .price-original{
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   color: #999;
   text-decoration: line-through;
 }
 
 .price-discount{
-  font-size: 1.2rem;
+  font-size: 1rem;
   color: #667eea;
   font-weight: 500;
 }
 
 .price-final{
-  font-size: 1.6rem !important;
+  font-size: 1.4rem !important;
 }
 
 .selectAll{
   display: flex;
   align-items: center;
-  padding-left: 2.5rem;
+  padding-left: 2.2rem;
   height: 2.2rem;
   background-repeat: no-repeat;
   background-position: left center;
-  -webkit-background-size: 2rem 2rem;
-  background-size: 2rem 2rem;
-  font-size: 1.3rem;
+  -webkit-background-size: 1.8rem 1.8rem;
+  background-size: 1.8rem 1.8rem;
+  font-size: 1.2rem;
   color: #333;
-  margin-right: 1rem;
+  margin-right: 0.5rem;
+  flex-shrink: 0;
 }
 .selectAll-false{
   background-image: url("./images/checkbox.png");
@@ -800,33 +805,36 @@ export default {
   background-image: url('./images/checkbox-selectd.png');
 }
 .footer-text{
-  font-size: 1.2rem;
+  font-size: 1rem;
   color: #667eea;
-  margin-right: 1rem;
+  margin-right: 0.3rem;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .total-text{
-  font-size: 1.2rem;
+  font-size: 1rem;
   color: #333;
-  margin-right: 0.8rem;
+  margin-right: 0.5rem;
 }
 .redfont{
   color: #f40;
   font-weight: 600;
-  font-size: 1.5rem;
+  font-size: 1.3rem;
 }
 .group-btn{
-  height: 3.2rem;
-  line-height: 3.2rem;
+  height: 3rem;
+  line-height: 3rem;
   float: right;
   width: auto;
-  min-width: 8rem;
+  min-width: 7rem;
   text-align: center;
-  border-radius: 1.6rem;
-  padding: 0 1.5rem;
-  font-size: 1.3rem;
+  border-radius: 1.5rem;
+  padding: 0 1.2rem;
+  font-size: 1.2rem;
   font-weight: 600;
   color: #fff;
   transition: all 0.2s ease;
+  flex-shrink: 0;
   
   &.disabled{
     background: #ccc !important;
