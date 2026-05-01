@@ -1,9 +1,18 @@
 <template>
   <div class="edit-site">
     <HeaderGray headerTitle="修改地址" back="true"></HeaderGray>
-    <span class="extend-click header-icon save" @click="saveSite">保存</span>
     <div class="main">
-      <div class="edit-form whitebg">
+      <div class="form-header">
+        <div class="header-icon-container">
+          <span class="header-icon">✏️</span>
+        </div>
+        <div class="header-text">
+          <p class="header-title">修改收货地址</p>
+          <p class="header-desc">请修改您的收货信息</p>
+        </div>
+      </div>
+      
+      <div class="edit-form">
         <div class="form-section">
           <div class="form-item">
             <label class="form-label">
@@ -98,6 +107,13 @@
               ></textarea>
             </div>
           </div>
+        </div>
+      </div>
+      
+      <div class="footer-action">
+        <div class="save-btn" @click="saveSite">
+          <span class="save-icon">✓</span>
+          保存修改
         </div>
       </div>
     </div>
@@ -269,29 +285,56 @@ export default {
 .main{
   bottom: 0;
   font-size: @font-size-medium;
-  background: #f5f5f5;
-  padding-bottom: 2rem;
+  background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+  padding-bottom: 8rem;
 }
 
-.save{
-  position: absolute;
-  top: 0;
-  right: 1rem;
-  text-align: center;
-  width: 6rem;
-  height: 4.4rem;
-  line-height: 4.4rem;
-  font-size: @font-size-medium;
-  z-index: 10;
+.form-header {
+  display: flex;
+  align-items: center;
+  padding: 1.5rem;
+  margin: 1rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 1rem;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.header-icon-container {
+  width: 4rem;
+  height: 4rem;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 1rem;
+}
+
+.header-icon {
+  font-size: 2rem;
+}
+
+.header-text {
+  flex: 1;
+}
+
+.header-title {
+  font-size: 1.6rem;
+  font-weight: 700;
   color: #fff;
-  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+
+.header-desc {
+  font-size: 1.1rem;
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .edit-form {
   background: #fff;
   margin: 1rem;
   border-radius: 1rem;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
   overflow: hidden;
 }
 
@@ -314,7 +357,7 @@ export default {
   width: 7rem;
   flex-shrink: 0;
   line-height: 2.4rem;
-  font-weight: 500;
+  font-weight: 600;
   color: #333;
   display: flex;
   align-items: center;
@@ -323,6 +366,7 @@ export default {
 .required {
   color: #f5576c;
   margin-right: 0.2rem;
+  font-weight: 700;
 }
 
 .form-value {
@@ -339,9 +383,11 @@ export default {
   font-size: @font-size-medium;
   color: #333;
   background: transparent;
+  font-weight: 500;
   
   &::placeholder {
     color: #bbb;
+    font-weight: 400;
   }
 }
 
@@ -355,36 +401,40 @@ export default {
   color: #333;
   background: transparent;
   resize: none;
+  font-weight: 500;
   
   &::placeholder {
     color: #bbb;
+    font-weight: 400;
   }
 }
 
 .gender-selector {
   display: flex;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
 .gender-option {
   display: flex;
   align-items: center;
-  padding: 0.4rem 1.2rem;
-  border: 1px solid #ddd;
+  padding: 0.5rem 1.4rem;
+  border: 2px solid #e0e0e0;
   border-radius: 2rem;
   font-size: @font-size-medium;
   color: #666;
   transition: all 0.3s ease;
   cursor: pointer;
+  font-weight: 500;
   
   &.active {
     border-color: #667eea;
-    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
     color: #667eea;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
   }
   
   &:active {
-    transform: scale(0.98);
+    transform: scale(0.95);
   }
 }
 
@@ -411,6 +461,7 @@ export default {
   appearance: none;
   -webkit-appearance: none;
   padding-right: 2rem;
+  font-weight: 500;
 }
 
 .select-arrow {
@@ -419,22 +470,24 @@ export default {
   top: 50%;
   transform: translateY(-50%);
   font-size: 0.8rem;
-  color: #999;
+  color: #667eea;
   pointer-events: none;
+  font-weight: 700;
 }
 
 .site-input-wrapper {
   display: flex;
   align-items: center;
-  background: #fafafa;
-  border-radius: 0.5rem;
+  background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+  border-radius: 0.6rem;
   padding: 0 0.8rem;
-  border: 1px solid #eee;
-  transition: border-color 0.3s ease;
+  border: 2px solid #e8e8e8;
+  transition: all 0.3s ease;
   
   &:focus-within {
     border-color: #667eea;
     background: #fff;
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.15);
   }
 }
 
@@ -447,17 +500,62 @@ export default {
   font-size: 1.6rem;
   padding: 0.4rem;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 50%;
+  width: 2.4rem;
+  height: 2.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.5rem;
   
   &:active {
     transform: scale(0.9);
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.4);
   }
 }
 
 .form-tip {
   font-size: 1rem;
-  color: #999;
+  color: #667eea;
   margin-top: 0.5rem;
+  font-weight: 500;
+}
+
+.footer-action {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 1rem 1.5rem;
+  background: #fff;
+  box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.08);
+  z-index: 10;
+}
+
+.save-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 4.4rem;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 2.2rem;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+  transition: all 0.3s ease;
+  
+  &:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.3);
+  }
+}
+
+.save-icon {
+  margin-right: 0.6rem;
+  font-size: 1.8rem;
 }
 </style>
 
