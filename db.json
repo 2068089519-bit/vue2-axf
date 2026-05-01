@@ -1178,13 +1178,70 @@
   "users": [
     {
       "phone": "15940661413",
-      "selectSite": {},
+      "selectSite": {
+        "linkman": "王子齐",
+        "sex": 0,
+        "phone": "15940661413",
+        "city": "北京市",
+        "site": "1",
+        "detailSite": "1",
+        "userId": 1,
+        "x": 0,
+        "y": 0,
+        "id": 2
+      },
       "id": 1,
       "nickname": "MIMI"
     }
   ],
-  "carts": [],
-  "sites": [],
+  "carts": [
+    {
+      "product_id": 1,
+      "userId": 1,
+      "product_img": "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=150&h=150&fit=crop",
+      "product_name": "蒙牛纯牛奶 250ml",
+      "product_price": 3.5,
+      "checked": true,
+      "num": 1,
+      "id": 1
+    },
+    {
+      "product_id": 2,
+      "userId": 1,
+      "product_img": "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=150&h=150&fit=crop",
+      "product_name": "伊利原味酸奶 200g",
+      "product_price": 5.8,
+      "checked": true,
+      "num": 1,
+      "id": 2
+    }
+  ],
+  "sites": [
+    {
+      "linkman": "王",
+      "sex": 0,
+      "phone": "15940661413",
+      "city": "北京市",
+      "site": "1",
+      "detailSite": "1",
+      "userId": 1,
+      "x": 0,
+      "y": 0,
+      "id": 1
+    },
+    {
+      "linkman": "王子齐",
+      "sex": 0,
+      "phone": "15940661413",
+      "city": "北京市",
+      "site": "1",
+      "detailSite": "1",
+      "userId": 1,
+      "x": 0,
+      "y": 0,
+      "id": 2
+    }
+  ],
   "favors": [
     {
       "user_id": 1,
