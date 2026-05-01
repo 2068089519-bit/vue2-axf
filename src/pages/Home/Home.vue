@@ -35,28 +35,34 @@
           </div>
           <span class="header-more" @click="goToFlashSale">更多 ›</span>
         </div>
-        <div class="flash-list">
-          <div class="flash-item" v-for="(item, index) in flashProducts" :key="index" @click="goToProduct(item.id)">
-            <div class="flash-img-wrapper">
-              <img class="flash-img" :src="item.imgs.min" alt="">
-              <div class="flash-tag">
-                <span class="discount">{{item.discount}}折</span>
-              </div>
-            </div>
-            <div class="flash-info">
-              <p class="flash-name">{{item.name}}</p>
-              <div class="flash-price">
-                <span class="current-price">¥{{item.salePrice}}</span>
-                <span class="original-price">¥{{item.price}}</span>
-              </div>
-              <div class="flash-progress">
-                <div class="progress-bar">
-                  <div class="progress-fill" :style="{width: item.soldPercent + '%'}"></div>
+        <div class="flash-swipe-wrapper">
+          <mt-swipe :auto="2000" :showIndicators="true" class="flash-swipe">
+            <mt-swipe-item v-for="(page, pageIndex) in flashProductPages" :key="pageIndex">
+              <div class="flash-page">
+                <div class="flash-item" v-for="(item, index) in page" :key="index" @click="goToProduct(item.id)">
+                  <div class="flash-img-wrapper">
+                    <img class="flash-img" :src="item.imgs.min" alt="">
+                    <div class="flash-tag">
+                      <span class="discount">{{item.discount}}折</span>
+                    </div>
+                  </div>
+                  <div class="flash-info">
+                    <p class="flash-name">{{item.name}}</p>
+                    <div class="flash-price">
+                      <span class="current-price">¥{{item.salePrice}}</span>
+                      <span class="original-price">¥{{item.price}}</span>
+                    </div>
+                    <div class="flash-progress">
+                      <div class="progress-bar">
+                        <div class="progress-fill" :style="{width: item.soldPercent + '%'}"></div>
+                      </div>
+                      <span class="sold-text">已抢{{item.soldPercent}}%</span>
+                    </div>
+                  </div>
                 </div>
-                <span class="sold-text">已抢{{item.soldPercent}}%</span>
               </div>
-            </div>
-          </div>
+            </mt-swipe-item>
+          </mt-swipe>
         </div>
       </div>
 
@@ -230,6 +236,14 @@ export default {
     },
     user () {
       return this.$store.state.user
+    },
+    flashProductPages () {
+      const itemsPerPage = 3
+      const pages = []
+      for (let i = 0; i < this.flashProducts.length; i += itemsPerPage) {
+        pages.push(this.flashProducts.slice(i, i + itemsPerPage))
+      }
+      return pages
     }
   },
   methods: {
@@ -289,15 +303,27 @@ export default {
     goToPage (path) {
       const messages = {
         newUser: '新人专享活动即将上线',
-        coupon: '领券中心功能开发中',
         points: '积分商城功能开发中',
         flash: '限时秒杀活动即将开始',
         brand: '品牌特卖专区开发中',
         trial: '免费试用活动即将上线',
-        vip: '会员中心功能开发中',
-        service: '客服中心功能开发中'
+        vip: '会员中心功能开发中'
       }
+      
+      if (path === 'service') {
+        this.$openServiceDialog()
+        return
+      }
+      
+      if (path === 'coupon') {
+        this.openCouponCenter()
+        return
+      }
+      
       this.$msg('提示', messages[path] || '功能开发中...')
+    },
+    openCouponCenter () {
+      this.$router.push('/coupon-center')
     },
     goToFlashSale () {
       this.$msg('提示', '限时秒杀活动即将开始')
@@ -442,6 +468,23 @@ export default {
   font-size: 1.2rem;
   color: #667eea;
 }
+.flash-swipe-wrapper{
+  position: relative;
+}
+
+.flash-swipe{
+  height: auto !important;
+  min-height: 18rem;
+}
+
+.flash-page{
+  display: flex;
+  padding: 1rem;
+  gap: 0.8rem;
+  justify-content: flex-start;
+  align-items: stretch;
+}
+
 .flash-list{
   display: flex;
   padding: 1rem;

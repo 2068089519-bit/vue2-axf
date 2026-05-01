@@ -171,10 +171,17 @@ export default {
       this.$msg('提示', '积分商城功能开发中...')
     },
     goToCoupon () {
-      this.$msg('提示', '优惠券功能开发中...')
+      if (this.user.id) {
+        this.$router.push('/my-coupons')
+      } else {
+        this.$msg('提示', '未登录，请登录')
+          .then(action => {
+            this.$router.push('/login')
+          })
+      }
     },
     goToService () {
-      this.$msg('提示', '客服/反馈功能开发中...')
+      this.$openServiceDialog()
     },
     goToAbout () {
       this.$msg('提示', '关于我们功能开发中...')

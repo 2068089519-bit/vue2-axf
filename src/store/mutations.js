@@ -166,5 +166,35 @@ export default {
         break
       }
     }
+  },
+  // 添加优惠券到用户已领取列表
+  ADD_COUPON (state, coupon) {
+    const exists = state.coupons.some(c => c.id === coupon.id)
+    if (!exists) {
+      state.coupons.push({
+        ...coupon,
+        receiveTime: new Date().toISOString(),
+        used: false
+      })
+    }
+  },
+  // 保存优惠券列表
+  SAVE_COUPONS (state, coupons) {
+    state.coupons = coupons
+  },
+  // 选择优惠券
+  SELECT_COUPON (state, coupon) {
+    state.selectedCoupon = coupon
+  },
+  // 取消选择优惠券
+  DESELECT_COUPON (state) {
+    state.selectedCoupon = null
+  },
+  // 使用优惠券
+  USE_COUPON (state, couponId) {
+    const coupon = state.coupons.find(c => c.id === couponId)
+    if (coupon) {
+      coupon.used = true
+    }
   }
 }

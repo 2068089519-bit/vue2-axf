@@ -30,6 +30,10 @@ const Setting = resolve => require(['pages/Setting/Setting'], resolve)
 const PersonalInfo = resolve => require(['pages/PersonalInfo/PersonalInfo'], resolve)
 // 订单列表页
 const Orders = resolve => require(['pages/Orders/Orders'], resolve)
+// 领券中心页
+const CouponCenter = resolve => require(['pages/CouponCenter/CouponCenter'], resolve)
+// 我的优惠券页
+const MyCoupons = resolve => require(['pages/MyCoupons/MyCoupons'], resolve)
 
 Vue.use(Router)
 
@@ -133,6 +137,20 @@ export default new Router({
     {
       path: '/orders',
       component: Orders,
+      meta: {
+        notKeepAlive: true
+      }
+    },
+    {
+      path: '/coupon-center',
+      component: CouponCenter,
+      meta: {
+        notKeepAlive: false
+      }
+    },
+    {
+      path: '/my-coupons',
+      component: MyCoupons,
       meta: {
         notKeepAlive: true
       }

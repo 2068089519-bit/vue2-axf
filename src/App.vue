@@ -7,14 +7,22 @@
     </keep-alive>
     <!-- 设置不缓存的页面 -->
     <router-view v-if="$route.meta.notKeepAlive"></router-view>
+    <!-- 客服对话框 -->
+    <ServiceDialog :visible.sync="serviceDialogVisible"/>
   </div>
 </template>
 
 <script>
 import TabBar from '@/components/TabBar/TabBar'
+import ServiceDialog from '@/components/ServiceDialog/ServiceDialog'
 import api from '@/api'
 export default {
   name: 'app',
+  data () {
+    return {
+      serviceDialogVisible: false
+    }
+  },
   created () {
     this.loading.open({
       text: '加载中...',
@@ -40,9 +48,15 @@ export default {
       }
     }
     getData()
+    
+    // 全局注册打开客服对话框的方法
+    this.$openServiceDialog = () => {
+      this.serviceDialogVisible = true
+    }
   },
   components: {
-    TabBar
+    TabBar,
+    ServiceDialog
   },
   methods: {
     computedCategories () {
