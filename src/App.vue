@@ -23,15 +23,21 @@ export default {
     let that = this
     // 异步转同步，需要依赖babel-polyfill
     async function getData () {
-      // 获取分类
-      let result = await that.$http.get(api.host + '/categories')
-      that.categories = result.data
-      // 获取所有的商品数据
-      let res = await that.$http.get(api.host + '/products')
-      that.products = res.data
-      // 对数据结构重新组织
-      that.computedCategories()
-      that.loading.close()
+      try {
+        // 获取分类
+        let result = await that.$http.get(api.host + '/categories')
+        that.categories = result.data
+        // 获取所有的商品数据
+        let res = await that.$http.get(api.host + '/products')
+        that.products = res.data
+        // 对数据结构重新组织
+        that.computedCategories()
+        that.loading.close()
+      } catch (err) {
+        console.error('数据加载失败:', err)
+        that.loading.close()
+        that.$msg('提示', '数据加载失败，请确保后端服务已启动\n运行命令: npm run db')
+      }
     }
     getData()
   },

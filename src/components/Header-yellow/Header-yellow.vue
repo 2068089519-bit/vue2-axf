@@ -81,12 +81,6 @@ header{
     font-weight: 700;
     font-size: 1.6rem;
     color: #fff;
-    &:after{
-      content: "▼";
-      font-size: 1rem;
-      margin-left: 0.3rem;
-      color: rgba(255,255,255,0.8);
-    }
   }
 }
 .search-container{

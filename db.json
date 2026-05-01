@@ -1184,5 +1184,15 @@
   ],
   "carts": [],
   "sites": [],
-  "favors": []
+  "favors": [
+    {
+      "user_id": 1,
+      "product_id": 7,
+      "img": "https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=150&h=150&fit=crop",
+      "name": "乐事薯片 经典原味 75g",
+      "unit": 75,
+      "price": 9.9,
+      "id": 1
+    }
+  ]
 }
