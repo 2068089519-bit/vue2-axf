@@ -342,6 +342,16 @@ export default {
 }
 </script>
 <style lang="less" scoped>
+.home{
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 5rem;
+}
+.main{
+  bottom: 0;
+}
 .bannar{
   height: 14rem;
   img{
