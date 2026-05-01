@@ -360,18 +360,14 @@ export default {
   },
   // 删除勾选的商品收藏
   delFavors(store, favors) {
-    // 因为要执行删除是一个列表，所以使用promise来监听是否完成
     function promiseDelFavors() {
-      // 删除列表的数量
       let delNum = 0
       return new Promise(function (resolve, reject) {
-
         for (let i = 0; i < favors.length; i++) {
           http.delete(api.host + '/favors/' + favors[i].id)
             .then(res => {
               delNum++
               if (delNum >= favors.length) {
-                // 全部删除完成
                 resolve({'msg': '删除收藏列表成功'})
               }
             })
@@ -380,9 +376,100 @@ export default {
     }
     return promiseDelFavors()
       .then(res => {
-        // 删除本地的收藏列表
         store.commit('DEL_FAVORS', favors)
         return res
       })
+  },
+  // 删除单个购物车商品
+  deleteCartItem (store, product) {
+    return http.delete(api.host + '/carts/' + product.id)
+      .then(res => {
+        store.commit('DEL_CART', product.id)
+        let computedCategories = store.state.computedCategories
+        label:
+        for (let i = 0; i < computedCategories.length; i++) {
+          let products = computedCategories[i].products
+          for (let j = 0; j < products.length; j++) {
+            if (products[j].id === product.product_id) {
+              products[j].num = 0
+              break label
+            }
+          }
+        }
+        return {'msg': '删除成功'}
+      })
+  },
+  // 删除选中的购物车商品
+  deleteCheckedItems (store, items) {
+    function promiseDeleteChecked () {
+      let delNum = 0
+      return new Promise(function (resolve, reject) {
+        for (let i = 0; i < items.length; i++) {
+          http.delete(api.host + '/carts/' + items[i].id)
+            .then(res => {
+              delNum++
+              if (delNum >= items.length) {
+                resolve({'msg': '删除成功'})
+              }
+            })
+        }
+      })
+    }
+    return promiseDeleteChecked()
+      .then(res => {
+        for (let i = 0; i < items.length; i++) {
+          store.commit('DEL_CART', items[i].id)
+          let computedCategories = store.state.computedCategories
+          label:
+          for (let j = 0; j < computedCategories.length; j++) {
+            let products = computedCategories[j].products
+            for (let z = 0; z < products.length; z++) {
+              if (products[z].id === items[i].product_id) {
+                products[z].num = 0
+                break label
+              }
+            }
+          }
+        }
+        return res
+      })
+  },
+  // 创建订单
+  createOrder (store, orderData) {
+    let orderObj = {
+      userId: store.state.user.id,
+      items: orderData.items,
+      total: orderData.total,
+      address: orderData.address,
+      status: 'pending',
+      createTime: new Date().toISOString(),
+      orderNo: 'ORD' + Date.now()
+    }
+    return new Promise(function (resolve, reject) {
+      store.commit('SAVE_ORDER', orderObj)
+      let items = orderData.items
+      let completeNum = 0
+      for (let i = 0; i < items.length; i++) {
+        http.delete(api.host + '/carts/' + items[i].id)
+          .then(res => {
+            store.commit('DEL_CART', items[i].id)
+            let computedCategories = store.state.computedCategories
+            label:
+            for (let j = 0; j < computedCategories.length; j++) {
+              let products = computedCategories[j].products
+              for (let z = 0; z < products.length; z++) {
+                if (products[z].id === items[i].product_id) {
+                  products[z].num = 0
+                  break label
+                }
+              }
+            }
+            completeNum++
+            if (completeNum >= items.length) {
+              resolve({'msg': '订单创建成功'})
+            }
+          })
+      }
+    })
   }
 }

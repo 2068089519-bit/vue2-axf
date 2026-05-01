@@ -143,10 +143,27 @@ export default {
       for (let j = 0; j < favors.length; j++) {
         if (localFavors[i].id === favors[j].id) {
           localFavors.splice(i, 1)
-          // 因为对localFavors执行删除操作会让localFavors的Length重新生成，下标改变.删除对象的下一个(i+1)的下标会变成删除对象的下标(i)，所以需要i--
           i--
           break
         }
+      }
+    }
+  },
+  // 保存订单
+  SAVE_ORDER (state, order) {
+    state.orders.unshift(order)
+  },
+  // 保存订单列表
+  SAVE_ORDERS (state, orders) {
+    state.orders = orders
+  },
+  // 更新订单状态
+  UPDATE_ORDER_STATUS (state, payload) {
+    const { orderNo, status } = payload
+    for (let i = 0; i < state.orders.length; i++) {
+      if (state.orders[i].orderNo === orderNo) {
+        state.orders[i].status = status
+        break
       }
     }
   }

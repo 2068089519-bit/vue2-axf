@@ -28,6 +28,8 @@ const Favor = resolve => require(['pages/Favor/Favor'], resolve)
 const Setting = resolve => require(['pages/Setting/Setting'], resolve)
 // 个人信息页
 const PersonalInfo = resolve => require(['pages/PersonalInfo/PersonalInfo'], resolve)
+// 订单列表页
+const Orders = resolve => require(['pages/Orders/Orders'], resolve)
 
 Vue.use(Router)
 
@@ -126,6 +128,13 @@ export default new Router({
       component: PersonalInfo,
       meta: {
         notKeepAlive: false
+      }
+    },
+    {
+      path: '/orders',
+      component: Orders,
+      meta: {
+        notKeepAlive: true
       }
     }
   ]

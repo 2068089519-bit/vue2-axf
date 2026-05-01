@@ -148,16 +148,24 @@ export default {
       this.$msg('提示', '我的足迹功能开发中...')
     },
     goToAllOrders () {
-      this.$msg('提示', '全部订单功能开发中...')
+      if (this.user.id) {
+        this.$router.push('/orders')
+      } else {
+        this.$msg('提示', '未登录，请登录')
+          .then(action => {
+            this.$router.push('/login')
+          })
+      }
     },
     goToOrder (type) {
-      const orderNames = {
-        waitPay: '待付款',
-        waitReceive: '待收货',
-        waitComment: '待评价',
-        afterSale: '退款/售后'
+      if (this.user.id) {
+        this.$router.push('/orders')
+      } else {
+        this.$msg('提示', '未登录，请登录')
+          .then(action => {
+            this.$router.push('/login')
+          })
       }
-      this.$msg('提示', `${orderNames[type]}功能开发中...`)
     },
     goToPointsShop () {
       this.$msg('提示', '积分商城功能开发中...')
