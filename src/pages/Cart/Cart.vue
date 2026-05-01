@@ -59,32 +59,47 @@
               <input type="text" placeholder="可输入100字以内特殊要求内容" class="group-comment-input"/>
             </div>
           </div>
-          <table width="100%">
-            <router-link tag="tr" class="spline-bottom" v-for="item in carts" :to="'/product-item/' + item.product_id" :key="item.id" v-if="item.num>0">
-              <td class="group-item-checkbox" :class="{'active': item.checked}" @click.stop="changeChecked(item)">&nbsp;</td>
-              <td class="group-item-img">
-                <img v-lazy="item.product_img">
-              </td>
-              <td class="group-item-detail">
-                <div>{{item.product_name}}</div>
-                <div class="product-specifics-wrap">
-                  <div class="product-specifics">
-                    <span>￥{{item.product_price}}</span>
-                  </div>
-                  <div class="product-operates">
-                    <span class="inner" @click.stop="subCart(item)">-</span>
-                    <span class="product-operates-item">{{item.num}}</span>
-                    <span class="inner" @click.stop="addCart(item)">+</span>
+          <div class="cart-list">
+            <div 
+              class="cart-item spline-bottom" 
+              v-for="item in carts" 
+              :key="item.id" 
+              v-if="item.num>0"
+            >
+              <div class="cart-item-checkbox" :class="{'active': item.checked}" @click="changeChecked(item)"></div>
+              <router-link :to="'/product-item/' + item.product_id" class="cart-item-content">
+                <div class="cart-item-img">
+                  <img v-lazy="item.product_img">
+                </div>
+                <div class="cart-item-info">
+                  <div class="cart-item-name">{{item.product_name}}</div>
+                  <div class="cart-item-row">
+                    <span class="cart-item-price">￥{{item.product_price}}</span>
+                    <div class="cart-item-operates">
+                      <span class="operate-btn" @click.stop="subCart(item)">-</span>
+                      <span class="operate-num">{{item.num}}</span>
+                      <span class="operate-btn" @click.stop="addCart(item)">+</span>
+                    </div>
                   </div>
                 </div>
-              </td>
-            </router-link>
-          </table>
-          <div class="group-footer spline-bottom pl14 f14">
-          <span class="selectAll" :class="{'selectAll-true': checkedAll, 'selectAll-false': !checkedAll}" @click="changeCheckedAll">全选</span>
-          共：<span class="redfont">￥{{total.toFixed(2)}}</span>
-          <span class="group-btn yellowbg">选好了</span>
-        </div>
+              </router-link>
+              <div class="cart-item-delete" @click="deleteItem(item)">
+                <span class="delete-icon">🗑️</span>
+              </div>
+            </div>
+          </div>
+          <div class="group-footer spline-bottom">
+            <div class="footer-left">
+              <span class="selectAll" :class="{'selectAll-true': checkedAll, 'selectAll-false': !checkedAll}" @click="changeCheckedAll">全选</span>
+              <span class="footer-text" @click="deleteChecked" v-if="checkedCount > 0">删除选中({{checkedCount}})</span>
+            </div>
+            <div class="footer-right">
+              <span class="total-text">共：<span class="redfont">￥{{total.toFixed(2)}}</span></span>
+              <span class="group-btn yellowbg" @click="goCheckout" :class="{'disabled': !hasChecked}">
+                结算({{checkedCount}})
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -120,24 +135,20 @@ export default {
     }
   },
   computed: {
-    // 本地地址列表
     sites () {
       return this.$store.state.sites
     },
-    // 本地购物车
     carts () {
       return this.$store.state.carts
     },
     user () {
       return this.$store.state.user
     },
-    // 总价
     total () {
       return this.$store.getters.total
     },
-    // 返回全选按钮的bol值
     checkedAll () {
-      // 假设都是勾选的
+      if (this.carts.length === 0) return false
       let checkedAll = true
       for (let i = 0; i < this.carts.length; i++) {
         if (!this.carts[i].checked) {
@@ -146,27 +157,37 @@ export default {
         }
       }
       return checkedAll
+    },
+    checkedCount () {
+      let count = 0
+      for (let i = 0; i < this.carts.length; i++) {
+        if (this.carts[i].checked) {
+          count += this.carts[i].num
+        }
+      }
+      return count
+    },
+    hasChecked () {
+      return this.checkedCount > 0
+    },
+    checkedItems () {
+      return this.carts.filter(item => item.checked)
     }
   },
   methods: {
-    // 更改购物车全选按钮的状态
     changeCheckedAll () {
-      // 通过判断checkedAll的值来决定是执行全部取消还是全部勾选
       if (this.checkedAll) {
-        // 全部取消
         this.$store.dispatch('checkedAllFalse') 
           .then(res => {
             this.$msg('提示', res.msg)
           })
       } else {
-        // 全部勾选
         this.$store.dispatch('checkedAllTrue')
           .then(res => {
             this.$msg('提示', res.msg)
           })
       }
     },
-    // 更改购物车商品的勾选状态
     changeChecked (product) {
       this.$store.dispatch('changeChecked', product)
         .then(res => {
@@ -174,18 +195,15 @@ export default {
         })
     },
     addCart (product) {
-      // 将商品添加到购物车
       product.cartBol = true
       this.$store.dispatch('addCart', product)
         .then(res => { 
           this.$msg('提示', res.msg)
-          // 更新本地商品的数量
           this.$store.commit('RESET_CARTS', product)
         })
     },
     subCart (product) {
       product.cartBol = true
-      // 如果subCart内部是删除的操作的话，product也会删除掉，所以需要克隆一下以备份,第二是因为不能直接修改product的num,product是vuex的state。修改需要走mutations.
       let cloneProduct = Object.assign({}, product)
       this.$store.dispatch('subCart', product)
         .then(res => {
@@ -193,43 +211,71 @@ export default {
           this.$store.commit('RESET_CARTS', cloneProduct)
           this.$msg('提示', res.msg)
         })
-      
+    },
+    deleteItem (product) {
+      this.$msg('确认', '确定要删除该商品吗？')
+        .then(action => {
+          if (action === 'confirm') {
+            this.$store.dispatch('deleteCartItem', product)
+              .then(res => {
+                this.$msg('提示', res.msg)
+              })
+          }
+        })
+    },
+    deleteChecked () {
+      if (this.checkedItems.length === 0) {
+        this.$msg('提示', '请先选择要删除的商品')
+        return
+      }
+      this.$msg('确认', `确定要删除选中的${this.checkedCount}件商品吗？`)
+        .then(action => {
+          if (action === 'confirm') {
+            this.$store.dispatch('deleteCheckedItems', this.checkedItems)
+              .then(res => {
+                this.$msg('提示', res.msg)
+              })
+          }
+        })
+    },
+    goCheckout () {
+      if (!this.hasChecked) {
+        this.$msg('提示', '请先选择要结算的商品')
+        return
+      }
+      this.$store.dispatch('createOrder', {
+        items: this.checkedItems,
+        total: this.total,
+        address: this.user.selectSite
+      })
+        .then(res => {
+          this.$msg('提示', '结算成功！')
+            .then(() => {
+              this.$router.push('/mine')
+            })
+        })
     }
   }
 }
 </script>
 <style lang="less" scoped>
-.empty-notice{
-  padding-top: 20%;
-  text-align: center;
-  line-height: 4rem;
-  font-size: 1.4rem;
-}
-.notice-icon{
-  width: 8rem;
-  height: 8rem;
-  border-radius: 4rem;
-  background: url('./images/empty_addrlist.png') center center no-repeat;
-  background-size: contain;
-  margin: 0 auto;
-}
-.theme-spline{
-  border: 1px solid #e0e0e0;
-  padding: .4rem 3rem;
-  border-radius: .3rem;
-}
+@import url("../../styles/var.less");
+@import url("../../styles/mixin.less");
+
 .page-cart{
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 5rem;
+  background: #f5f5f5;
 }
 .main{
   bottom: 0;
+  padding-bottom: 5rem;
 }
 .receive{
-  font-size: 1.4rem;
+  font-size: @font-size-medium;
   font-weight: 400;
   background-image: url("./images/cart-bg.png"),url("./images/cart-bg.png");
   background-position: left top,left bottom;
@@ -237,128 +283,288 @@ export default {
   -webkit-background-size: auto 0.3rem;
   background-size: auto 0.3rem;
   background-color: #fff;
-  margin-bottom: 1rem;
+  margin: 1rem;
+  border-radius: 0.8rem;
+  overflow: hidden;
+  padding: 0.5rem 0;
 }
 .receive th{
-  padding: .7rem 1rem .7rem 1.5rem;
+  padding: .5rem 1rem .5rem 1.5rem;
   text-align: left;
+  font-weight: 500;
+  color: #666;
+  width: 6rem;
+}
+.receive td{
+  color: #333;
+}
+.empty-notice{
+  padding-top: 30%;
+  text-align: center;
+  line-height: 3rem;
+  font-size: @font-size-medium;
+}
+.notice-icon{
+  width: 10rem;
+  height: 10rem;
+  border-radius: 5rem;
+  background: url('./images/empty_addrlist.png') center center no-repeat;
+  background-size: contain;
+  margin: 0 auto 1rem;
+}
+.theme-spline{
+  display: inline-block;
+  border: 1px solid #667eea;
+  padding: .6rem 3rem;
+  border-radius: 2rem;
+  color: #667eea;
+  font-weight: 500;
+  margin-top: 1rem;
 }
 .cart-group{
-  padding-top: 0.5rem;
+  padding-top: 0;
   font-size: 1.2rem;
   background-color: #fff;
+  margin: 1rem;
+  border-radius: 0.8rem;
+  overflow: hidden;
 }
 .cart-group .group-name{
-  padding-left: 1.4rem;
+  padding: 1rem 1.4rem;
   overflow: hidden;
-  padding-right: 1.2rem;
+  border-bottom: 1px solid #f0f0f0;
 }
 .cart-group .group-name>span{
   float: left;
-  color: #999;
+  color: #333;
+  font-weight: 600;
+  font-size: 1.4rem;
 }
 .cart-group .group-name>var{
   float: right;
-  height: 2.4rem;
-  line-height: 2.4rem;
+  height: 2rem;
+  line-height: 2rem;
   border: 0.1rem solid #ff3800;
-  border-radius: 1.2rem;
-  width: 7rem;
+  border-radius: 1rem;
+  width: 6rem;
   text-align: center;
   color: #e64f1a;
+  font-size: 1.1rem;
 }
 .cart-group .group-name>span:before{
   content: '';
   display: inline-block;
   width: .4rem;
-  height: 1.2rem;
+  height: 1.4rem;
   border-radius: .2rem;
   margin-right: .5rem;
   background-color: #ffd600;
-  vertical-align: -0.2rem;
+  vertical-align: -0.1rem;
 }
 .group-proptext{
   color: #999;
-  padding-left: 1.4rem;
-  height: 2rem;
-  line-height: 2rem;
+  padding: 0.5rem 1.4rem;
+  height: auto;
+  line-height: 1.6;
+  font-size: 1.1rem;
+  background: #fafafa;
 }
 .group-receive{
-  padding-left: 1.4rem;
-  font-size: 1.4rem;
-  height: 5rem;
-  line-height: 5rem;
-}
-.group-receive-ext{
-  float: right;
+  padding: 1rem 1.4rem;
+  font-size: @font-size-medium;
+  height: auto;
+  line-height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 .group-receive-select{
   color: #e64f1a;
   outline: none;
   border: none;
-  font-size: 1.4rem;
+  font-size: @font-size-medium;
   background-color: transparent;
+  appearance: none;
+  padding-right: 1rem;
 }
 .group-comment{
-  height: 5rem;
-  line-height: 5rem;
+  height: auto;
+  line-height: 1.6;
   display: -webkit-flex;
   display: flex;
+  padding: 0.8rem 1.4rem;
+  align-items: center;
+  background: #fafafa;
 }
 .group-comment-txt{
   float: left;
+  color: #666;
+  flex-shrink: 0;
 }
 .group-comment-input-wrap{
   flex:1;
-  padding-right: 2.2rem;
+  padding-left: 0.5rem;
 }
 .group-comment-input{
-  height: 3.2rem;
-  border: 1px solid #cecece;
-  border-radius: .5rem;
+  height: 2.8rem;
+  border: 1px solid #e0e0e0;
+  border-radius: 0.4rem;
   width: 100%;
   box-sizing: border-box;
   outline: none;
-  text-indent: .5rem;
-  font-size: 1.4rem;
+  text-indent: .8rem;
+  font-size: 1.2rem;
+  background: #fff;
+  &:focus {
+    border-color: #667eea;
+  }
 }
-.group-item-checkbox{
+.cart-list{
+  padding: 0;
+}
+.cart-item{
+  display: flex;
+  align-items: center;
+  padding: 1rem;
+  background: #fff;
+  transition: background 0.2s ease;
+  &:active{
+    background: #fafafa;
+  }
+}
+.cart-item-checkbox{
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
   background: url("./images/checkbox.png") center center no-repeat;
-  -webkit-background-size: 1.8rem 1.8rem;
-  background-size: 1.8rem 1.8rem;
-  width: 5rem;
+  -webkit-background-size: 100% 100%;
+  background-size: 100% 100%;
+  margin-right: 0.8rem;
 }
-.group-item-checkbox.active{
+.cart-item-checkbox.active{
   background-image: url("./images/checkbox-selectd.png");
 }
-.group-item-img{
-  width: 5rem;
+.cart-item-content{
+  flex: 1;
+  display: flex;
+  min-width: 0;
 }
-.group-item-img>img{
+.cart-item-img{
+  width: 6rem;
+  height: 6rem;
+  flex-shrink: 0;
+  border-radius: 0.6rem;
+  overflow: hidden;
+  background: #f5f5f5;
+}
+.cart-item-img>img{
   width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
-.product-operates{
-  text-align: right;
+.cart-item-info{
+  flex: 1;
+  padding-left: 1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
 }
-.group-item-detail{
-  padding-right: 1.2rem;
+.cart-item-name{
+  font-size: 1.3rem;
+  color: #333;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 1.8;
 }
-.group-item-detail>div{
-  height: 4rem;
-  line-height: 4rem;
+.cart-item-row{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cart-item-price{
+  color: #f40;
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+.cart-item-operates{
+  display: flex;
+  align-items: center;
+}
+.operate-btn{
+  width: 2.2rem;
+  height: 2.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ddd;
+  border-radius: 50%;
+  font-size: 1.6rem;
+  color: #d73e00;
+  font-weight: 300;
+  background: #fff;
+}
+.operate-num{
+  min-width: 2.5rem;
+  text-align: center;
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: #333;
+}
+.cart-item-delete{
+  width: 3.5rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding-left: 0.5rem;
+}
+.delete-icon{
+  font-size: 1.8rem;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
+  &:active{
+    opacity: 1;
+  }
 }
 .group-footer{
   height: 5rem;
   line-height: 5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 1rem;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+}
+.footer-left{
+  display: flex;
+  align-items: center;
+}
+.footer-right{
+  display: flex;
+  align-items: center;
 }
 .selectAll{
-  display: inline-block;
-  width: 5rem;
+  display: flex;
+  align-items: center;
   padding-left: 2.5rem;
-  -webkit-background-size: 1.8rem 1.8rem;
-  background-size: 1.8rem 1.8rem;
+  height: 2.2rem;
   background-repeat: no-repeat;
   background-position: left center;
+  -webkit-background-size: 2rem 2rem;
+  background-size: 2rem 2rem;
+  font-size: 1.3rem;
+  color: #333;
+  margin-right: 1rem;
 }
 .selectAll-false{
   background-image: url("./images/checkbox.png");
@@ -366,52 +572,43 @@ export default {
 .selectAll-true{
   background-image: url('./images/checkbox-selectd.png');
 }
-.group-btn{
-  height: 100%;
-  float: right;
-  width: 10rem;
-  text-align: center;
-}
-.product-specifics-wrap{
-  overflow: hidden;
-}
-.product-specifics{
-  float: left;
-  width: 30%;
-  overflow: hidden;
-}
-.product-specifics>span{
-  display: block;
-  color: #858585;
-  margin-bottom: 1rem;
-}
-.product-specifics>var{
-  color: #f40;
-}
-.product-operates{
-  float: right;
-  width: 70%;
-  overflow: hidden;
-}
-.product-operates>.inner{
-  display: inline-block;
-  font-size: 2.4rem;
-  width: 2.9rem;
-  height: 2.9rem;
-  line-height: 3.4rem;
-  color: #d73e00;
-  text-align: center;
-  /*padding: 0.8rem;*/
-  border: 0.1rem solid #dcbd9e;
-  border-radius: 50%;
-}
-.product-operates-item{
-  display: inline-block;
-  height: 2.8rem;
-  line-height: 2.8rem;
-  vertical-align: top;
+.footer-text{
   font-size: 1.2rem;
-  margin: 0 0.5rem;
+  color: #667eea;
+  margin-right: 1rem;
+}
+.total-text{
+  font-size: 1.2rem;
+  color: #333;
+  margin-right: 0.8rem;
+}
+.redfont{
+  color: #f40;
+  font-weight: 600;
+  font-size: 1.5rem;
+}
+.group-btn{
+  height: 3.2rem;
+  line-height: 3.2rem;
+  float: right;
+  width: auto;
+  min-width: 8rem;
+  text-align: center;
+  border-radius: 1.6rem;
+  padding: 0 1.5rem;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #fff;
+  transition: all 0.2s ease;
+  
+  &.disabled{
+    background: #ccc !important;
+    color: #999 !important;
+  }
+  
+  &:active:not(.disabled){
+    transform: scale(0.98);
+  }
 }
 </style>
 
