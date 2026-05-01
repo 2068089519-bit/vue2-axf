@@ -26,6 +26,8 @@ const EditSite = resolve => require(['pages/Edit-site/Edit-site'], resolve)
 const Favor = resolve => require(['pages/Favor/Favor'], resolve)
 // 设置页
 const Setting = resolve => require(['pages/Setting/Setting'], resolve)
+// 个人信息页
+const PersonalInfo = resolve => require(['pages/PersonalInfo/PersonalInfo'], resolve)
 
 Vue.use(Router)
 
@@ -115,6 +117,13 @@ export default new Router({
     {
       path: '/setting',
       component: Setting,
+      meta: {
+        notKeepAlive: false
+      }
+    },
+    {
+      path: '/personal-info',
+      component: PersonalInfo,
       meta: {
         notKeepAlive: false
       }

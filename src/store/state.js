@@ -2,7 +2,10 @@ export default {
   computedCategories: [{ cids: [], products: []}],
   // 用户信息
   user: {
-    selectSite: {}
+    selectSite: {},
+    nickname: '',
+    avatar: '',
+    phone: ''
   },
   // 本地购物车
   carts: [],

@@ -1,58 +1,192 @@
 <template>
   <div class="mine">
-    <div class="userinfo theme-bg">
-      <div class="user">
-        <p class="user-phone">18600805498</p>
-        <p class="user-level theme-font">V0</p>
+    <div class="userinfo theme-bg" @click="goToPersonalInfo">
+      <div class="user-avatar-container">
+        <img class="user-avatar" :src="user.avatar || defaultAvatar" alt="头像">
+        <div class="avatar-badge">
+          <span class="badge-icon">›</span>
+        </div>
       </div>
-      <div class="setting-btn" @click="goToSetting">
-        <span class="setting-icon">⚙</span>
+      <div class="user-info">
+        <p class="user-name">{{user.nickname || user.phone || '点击登录'}}</p>
+        <p class="user-level">
+          <span class="level-badge">V0</span>
+          <span class="level-text">普通会员</span>
+        </p>
       </div>
     </div>
-    <div class="favorite theme-bg">
-      <router-link to="/favor" class="goodsFavorite item" tag="div">
-        <span class="inner">商品收藏</span>
+
+    <div class="quick-actions">
+      <router-link to="/favor" class="quick-item" tag="div">
+        <div class="quick-icon">❤️</div>
+        <span class="quick-text">商品收藏</span>
       </router-link>
+      <div class="quick-item" @click="goToShopFavor">
+        <div class="quick-icon">🏪</div>
+        <span class="quick-text">店铺收藏</span>
+      </div>
+      <div class="quick-item" @click="goToHistory">
+        <div class="quick-icon">📜</div>
+        <span class="quick-text">浏览历史</span>
+      </div>
+      <div class="quick-item" @click="goToFootprint">
+        <div class="quick-icon">👣</div>
+        <span class="quick-text">我的足迹</span>
+      </div>
     </div>
+
     <div class="mine-content">
       <div class="mine-order">
-        <div class="padding spline-bottom more">
-          <span class="theme-font-gray fr">
-            查看全部订单
-          </span>
-          我的订单
+        <div class="order-header" @click="goToAllOrders">
+          <span class="order-title">我的订单</span>
+          <span class="order-all">查看全部 ›</span>
         </div>
-        <ul class="order-types">
-          <li class="order-type order-type-11">代付款</li>
-          <li class="order-type order-type-12">待收货</li>
-          <li class="order-type order-type-13">待评价</li>
-          <li class="order-type order-type-14">退款/售后</li>
-        </ul>
+        <div class="order-types">
+          <div class="order-type" @click="goToOrder('waitPay')">
+            <div class="order-icon">💳</div>
+            <span class="order-text">待付款</span>
+            <span class="order-badge" v-if="orderCount.waitPay > 0">{{orderCount.waitPay}}</span>
+          </div>
+          <div class="order-type" @click="goToOrder('waitReceive')">
+            <div class="order-icon">📦</div>
+            <span class="order-text">待收货</span>
+            <span class="order-badge" v-if="orderCount.waitReceive > 0">{{orderCount.waitReceive}}</span>
+          </div>
+          <div class="order-type" @click="goToOrder('waitComment')">
+            <div class="order-icon">⭐</div>
+            <span class="order-text">待评价</span>
+            <span class="order-badge" v-if="orderCount.waitComment > 0">{{orderCount.waitComment}}</span>
+          </div>
+          <div class="order-type" @click="goToOrder('afterSale')">
+            <div class="order-icon">🔄</div>
+            <span class="order-text">退款/售后</span>
+            <span class="order-badge" v-if="orderCount.afterSale > 0">{{orderCount.afterSale}}</span>
+          </div>
+        </div>
       </div>
-      <div class="block">
-        <table width="100%">
-          <tr>
-            <td width="25%" class="mine-item mine-item-pointsShop">积分商城</td>
-            <td width="25%" class="mine-item mine-item-coupon">优惠券</td>
-            <td width="25%" class="mine-item mine-item-addrlist">收货地址</td>
-            <td width="25%" class="mine-item mine-item-aftersale">客服/反馈</td>
-          </tr>
-          <tr>
-            <td width="25%" class="mine-item mine-item-about">关于我们</td>
-          </tr>
-        </table>
+
+      <div class="function-section">
+        <h3 class="section-title">我的功能</h3>
+        <div class="function-grid">
+          <div class="function-item" @click="goToPointsShop">
+            <div class="function-icon">🎁</div>
+            <span class="function-text">积分商城</span>
+          </div>
+          <div class="function-item" @click="goToCoupon">
+            <div class="function-icon">🎫</div>
+            <span class="function-text">优惠券</span>
+          </div>
+          <div class="function-item" @click="goToAddress">
+            <div class="function-icon">📍</div>
+            <span class="function-text">收货地址</span>
+          </div>
+          <div class="function-item" @click="goToService">
+            <div class="function-icon">💬</div>
+            <span class="function-text">客服/反馈</span>
+          </div>
+          <div class="function-item" @click="goToSetting">
+            <div class="function-icon">⚙️</div>
+            <span class="function-text">设置</span>
+          </div>
+          <div class="function-item" @click="goToAbout">
+            <div class="function-icon">ℹ️</div>
+            <span class="function-text">关于我们</span>
+          </div>
+        </div>
       </div>
-      <div class="block theme-btn-light">
+
+      <div class="logout-btn" @click="handleLogout" v-if="user.id">
         退出当前账号
+      </div>
+
+      <div class="app-info">
+        <p class="app-version">爱蜂 v1.0.0</p>
+        <p class="app-copyright">© 2026 爱蜂科技</p>
       </div>
     </div>
   </div>
 </template>
 <script>
 export default {
+  data () {
+    return {
+      defaultAvatar: 'https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=cute%20cartoon%20user%20avatar%20round%20simple%20icon%20pastel%20colors&image_size=square',
+      orderCount: {
+        waitPay: 0,
+        waitReceive: 0,
+        waitComment: 0,
+        afterSale: 0
+      }
+    }
+  },
+  computed: {
+    user () {
+      return this.$store.state.user
+    }
+  },
   methods: {
+    goToPersonalInfo () {
+      if (this.user.id) {
+        this.$router.push('/personal-info')
+      } else {
+        this.$router.push('/login')
+      }
+    },
     goToSetting () {
       this.$router.push('/setting')
+    },
+    goToAddress () {
+      this.$router.push('/site')
+    },
+    goToShopFavor () {
+      this.$msg('提示', '店铺收藏功能开发中...')
+    },
+    goToHistory () {
+      this.$msg('提示', '浏览历史功能开发中...')
+    },
+    goToFootprint () {
+      this.$msg('提示', '我的足迹功能开发中...')
+    },
+    goToAllOrders () {
+      this.$msg('提示', '全部订单功能开发中...')
+    },
+    goToOrder (type) {
+      const orderNames = {
+        waitPay: '待付款',
+        waitReceive: '待收货',
+        waitComment: '待评价',
+        afterSale: '退款/售后'
+      }
+      this.$msg('提示', `${orderNames[type]}功能开发中...`)
+    },
+    goToPointsShop () {
+      this.$msg('提示', '积分商城功能开发中...')
+    },
+    goToCoupon () {
+      this.$msg('提示', '优惠券功能开发中...')
+    },
+    goToService () {
+      this.$msg('提示', '客服/反馈功能开发中...')
+    },
+    goToAbout () {
+      this.$msg('提示', '关于我们功能开发中...')
+    },
+    handleLogout () {
+      this.$msg('确认', '确定要退出登录吗？')
+        .then(action => {
+          if (action === 'confirm') {
+            this.$store.commit('LOGIN', {
+              selectSite: {},
+              nickname: '',
+              avatar: '',
+              phone: ''
+            })
+            this.$store.commit('SAVE_CARTS', [])
+            this.$store.commit('SAVE_SITES', [])
+            this.$store.commit('SAVE_FAVORS', [])
+            this.$msg('提示', '已退出登录')
+          }
+        })
     }
   }
 }
@@ -64,181 +198,263 @@ export default {
 .mine{
   font-size: @font-size-medium;
   background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+  min-height: 100%;
 }
-.setting-btn{
-  position: absolute;
-  right: 1.5rem;
-  top: 2rem;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: rgba(255,255,255,0.2);
+.userinfo{
+  height: 12rem;
+  position: relative;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   display: flex;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
+  padding: 0 1.5rem;
   transition: all 0.3s ease;
   
   &:active{
-    background: rgba(255,255,255,0.4);
-    transform: scale(0.95);
-  }
-  
-  .setting-icon{
-    font-size: 1.8rem;
-    color: #fff;
+    opacity: 0.9;
   }
 }
-.mine-item{
-  line-height: 2rem;
+.user-avatar-container{
+  position: relative;
+  width: 5.5rem;
+  height: 5.5rem;
+  margin-right: 1.2rem;
+}
+.user-avatar{
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.8);
+  object-fit: cover;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+.avatar-badge{
+  position: absolute;
+  right: -0.3rem;
+  bottom: 0;
+  width: 1.8rem;
+  height: 1.8rem;
+  background: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.badge-icon{
   font-size: 1.2rem;
-  padding-top: 6rem;
+  color: #667eea;
+  font-weight: bold;
+}
+.user-info{
+  flex: 1;
+}
+.user-name{
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.6rem;
+}
+.user-level{
+  display: flex;
+  align-items: center;
+}
+.level-badge{
+  padding: 0.2rem 0.8rem;
+  background: rgba(255,255,255,0.25);
+  border-radius: 1rem;
+  font-size: 1.1rem;
+  color: #fff;
+  font-weight: 600;
+  margin-right: 0.6rem;
+}
+.level-text{
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.8);
+}
+.quick-actions{
+  display: flex;
+  background: #fff;
+  margin: -1rem 1rem 1rem;
+  border-radius: 0.8rem;
+  padding: 1rem 0;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  position: relative;
+  z-index: 1;
+}
+.quick-item{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transition: all 0.3s ease;
+  
+  &:active{
+    transform: scale(0.95);
+  }
+}
+.quick-icon{
+  font-size: 2rem;
+  margin-bottom: 0.4rem;
+}
+.quick-text{
+  font-size: 1.1rem;
+  color: #333;
+  font-weight: 500;
+}
+.mine-content{
   padding-bottom: 2rem;
-  text-align: center;
-  border-bottom: 1px solid #EFEFEF;
-  background: center 3rem no-repeat;
-  -webkit-background-size: 3rem;
-  background-size: 3rem;
+}
+.mine-order{
+  background-color: #fff;
+  font-size: @font-size-medium;
+  margin: 0.8rem 1rem;
+  border-radius: 0.8rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  overflow: hidden;
+}
+.order-header{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.2rem 1.5rem;
+  border-bottom: 1px solid #f0f0f0;
   transition: all 0.3s ease;
   
   &:active{
     background-color: #f8f9fa;
   }
 }
+.order-title{
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: #333;
+}
+.order-all{
+  font-size: 1.2rem;
+  color: #667eea;
+}
 .order-types{
-  overflow: hidden;
-  padding: 0.5rem 0;
+  display: flex;
+  padding: 1rem 0;
 }
 .order-type{
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   position: relative;
-  float: left;
-  width: 25%;
-  padding-top: 13%;
-  text-align: center;
-  line-height: 3rem;
-  font-size: 1.2rem;
-  background: center 40% no-repeat;
-  -webkit-background-size: auto 25%;
-  background-size: auto 25%;
   transition: all 0.3s ease;
   
   &:active{
     transform: scale(0.95);
   }
 }
-.order-type-11{
-  background-image: url("./images/order-type-11.png");
+.order-icon{
+  font-size: 2.2rem;
+  margin-bottom: 0.5rem;
 }
-.order-type-12{
-  background-image: url("./images/order-type-12.png");
+.order-text{
+  font-size: 1.1rem;
+  color: #333;
 }
-.order-type-13{
-  background-image: url("./images/order-type-13.png");
-}
-.order-type-14{
-  background-image: url("./images/order-type-14.png");
-}
-.mine-item-pointsShop{
-  background-image: url("./images/mine-item-pointsShop.png");
-}
-.mine-item-coupon{
-  background-image: url("./images/mine-item-coupon.png");
-}
-.mine-item-addrlist{
-  background-image: url("./images/mine-item-addrlist.png");
-}
-.mine-item-aftersale{
-  background-image: url("./images/mine-item-aftersale.png");
-}
-.mine-item-about{
-  background-image: url("./images/mine-item-about.png");
-}
-.mine-order{
-  background-color: #fff;
-  font-size: @font-size-medium;
-  margin: 0.8rem;
-  border-radius: 0.8rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-}
-.mine-content{
+.order-badge{
   position: absolute;
-  padding-top: 1rem;
-  top: 13.5rem;
-  left: 0;
-  right: 0;
-  bottom: 4.9rem;
-  background-color: transparent;
-  overflow-y: auto;
-  overflow-x: hidden;
+  top: -0.3rem;
+  right: 15%;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  border-radius: 0.7rem;
+  color: #fff;
+  font-size: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0.3rem;
 }
-.block{
+.function-section{
+  margin: 0.8rem 1rem;
+}
+.section-title{
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 0.8rem;
+  padding-left: 0.3rem;
+}
+.function-grid{
+  display: flex;
+  flex-wrap: wrap;
   background: #fff;
-  margin: 0.8rem;
   border-radius: 0.8rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
   overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }
-.goodsFavorite{
-  .inner{
-    background: url("./images/favorite.png") left center no-repeat;
-    -webkit-background-size: auto 1.8rem;
-    background-size: auto 1.8rem;
-    padding-left: 3rem;
-    line-height: 2rem;
+.function-item{
+  width: 33.33%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 1.5rem 0;
+  border-right: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
+  box-sizing: border-box;
+  transition: all 0.3s ease;
+  
+  &:nth-child(3n){
+    border-right: none;
+  }
+  
+  &:nth-child(n+4){
+    border-bottom: none;
+  }
+  
+  &:active{
+    background-color: #f8f9fa;
+    transform: scale(0.98);
   }
 }
-.favorite{
+.function-icon{
+  font-size: 2.5rem;
+  margin-bottom: 0.6rem;
+}
+.function-text{
+  font-size: 1.2rem;
+  color: #333;
+  font-weight: 500;
+}
+.logout-btn{
+  margin: 1.5rem 1rem;
+  height: 4.2rem;
   display: flex;
-  display: -webkit-flex;
-  height: 3.5rem;
-  -ms-align-items: stretch;
-  align-items: stretch;
-  color: #fff;
-  font-size: @font-size-small;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-
-.userinfo{
-  height: 10rem;
-  position: relative;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-}
-.user{
-  height: 6rem;
-  padding-left: 9rem;
-  padding-top: 2rem;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border-radius: 0.8rem;
   font-size: 1.5rem;
-  font-weight: 700;
-  color: #fff;
-  background: url("./images/head_portrait.png") 1.5rem bottom no-repeat;
-  -webkit-background-size: auto 6rem;
-  background-size: auto 6rem;
-  &:after{
-    background: url("./images/user_info_bg.png") 0 0 no-repeat;
-    -webkit-background-size: 100% 100%;
-    background-size: 100% 100%;
-    content: '';
-    position: absolute;
-    width: 1.1rem;
-    height: 1.9rem;
-    top: 50%;
-    right: 6rem;
-    -webkit-transform: translateY(-50%);
-    -ms-transform: translateY(-50%);
-    -o-transform: translateY(-50%);
-    transform: translateY(-50%);
-  };
+  font-weight: 600;
+  color: #f5576c;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  transition: all 0.3s ease;
+  
+  &:active{
+    transform: scale(0.98);
+    background: #fff5f5;
+  }
 }
-.user-phone{
-  margin: 0.7rem 0;
-  line-height: 1;
+.app-info{
+  text-align: center;
+  padding: 2rem;
+  margin-top: 1rem;
 }
-.user-level{
-  background: url("./images/user_level_bg.png") left center no-repeat;
-  -webkit-background-size: auto 100%;
-  background-size: auto 100%;
-  line-height: 2.8rem;
-  padding-left: 2.9rem;
-  font-size: 1rem;
+.app-version{
+  font-size: 1.3rem;
+  color: #667eea;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.app-copyright{
+  font-size: 1.1rem;
+  color: #999;
 }
 </style>
